@@ -1,4 +1,4 @@
-import hamsterExchange from "./hamster-exchange.png";
+import hamsterExchange from "./coin-masters-exchange.png";
 import binanceLogo from "./binance-logo.png";
 import dollarCoin from "./dollar-coin.png";
 import dailyReward from "./daily-reward.png";
