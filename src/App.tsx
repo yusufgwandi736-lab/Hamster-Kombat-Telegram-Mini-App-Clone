@@ -7,7 +7,6 @@ import {
   dailyReward,
   dollarCoin,
   hamsterCoin,
-  mainCharacter
 } from './images';
 
 import Info from './icons/Info';
@@ -124,10 +123,21 @@ const App: React.FC = () => {
       }
     ]);
 
-    setIsDancing(true);
+        setIsDancing(true);
+    if (videoRef.current && videoRef.current.paused) {
+      videoRef.current.play().catch(() => {});
+    }
+    if (audioRef.current && !isMuted && audioRef.current.paused) {
+      audioRef.current.play().catch(() => {});
+    }
 
-    setTimeout(() => {
+    if (stopDanceTimeout.current) clearTimeout(stopDanceTimeout.current);
+    stopDanceTimeout.current = setTimeout(() => {
       setIsDancing(false);
+      if (videoRef.current) videoRef.current.pause();
+      if (audioRef.current) audioRef.current.pause();
+    }, 600);
+
     }, 700);
   };
 
