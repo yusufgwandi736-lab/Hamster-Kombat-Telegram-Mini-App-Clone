@@ -303,18 +303,21 @@ const App: React.FC = () => {
             {/* Daily rewards */}
             <div className="px-4 mt-6 flex justify-between gap-2">
 
-              <div className="bg-[#272a2f] rounded-lg px-4 py-2 w-full relative">
-                <div className="dot"></div>
-
-                <img
+                              <img
                   src={dailyReward}
-                                <p className="text-[10px] text-center text-white mt-1">
-                Daily reward
-              </p>
+                  alt="Daily Reward"
+                  className="mx-auto w-12 h-12"
+                />
 
-              <p className="text-[10px] font-medium text-center text-gray-400 mt-2">
-                {dailyRewardTimeLeft}
-              </p>
+                <p className="text-[10px] text-center text-white mt-1">
+                  Daily reward
+                </p>
+
+                <p className="text-[10px] font-medium text-center text-gray-400 mt-2">
+                  {dailyRewardTimeLeft}
+                </p>
+              </div>
+            
             </div>
               
 
@@ -386,41 +389,35 @@ const App: React.FC = () => {
                     
                     alt="Coin Masters Cat Mascot"
                     className={`w-full h-full object-contain ${
-                      isDancing ? 'cat-dancing' : ''
-                    }`}
-                                    <video
-                  ref={videoRef}
-                  src="/cat-dance.mp4"
-                  loop
-                  muted
-                  playsInline
-                  preload="auto"
-                  className="w-full h-full object-cover rounded-full mix-blend-lighten pointer-events-none"
-                />
+                                        <video
+                    ref={videoRef}
+                    src="/cat-dance.mp4"
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    className="w-full h-full object-cover rounded-full mix-blend-lighten pointer-events-none"
+                  />
+                </div>
               </div>
+              <audio ref={audioRef} src="/dance-music.mp3" loop preload="auto" />
             </div>
-            <audio ref={audioRef} src="/dance-music.mp3" loop preload="auto" />
+
           </div>
-            
+        </div>
+      </div>
+
+      {/* Bottom navigation */}
+      <div className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl bg-[#272a2f] flex justify-around items-center z-50 rounded-3xl text-xs">
+
+        <div className="text-center text-[#85827d] w-1/5 bg-[#1c1f24] m-1 p-2 rounded-2xl">
+          <img
+            src={dollarCoin}
             alt="Coin Masters Exchange"
             className="w-8 h-8 mx-auto"
           />
           <p className="mt-1">Exchange</p>
-        </div>
 
-        <div className="text-center text-[#85827d] w-1/5">
-          <Mine className="w-8 h-8 mx-auto" />
-          <p className="mt-1">Mine</p>
-        </div>
-
-        <div className="text-center text-[#85827d] w-1/5">
-          <Friends className="w-8 h-8 mx-auto" />
-          <p className="mt-1">Friends</p>
-        </div>
-
-        <div className="text-center text-[#85827d] w-1/5">
-          <Coins className="w-8 h-8 mx-auto" />
-          <p className="mt-1">Earn</p>
         </div>
 
         <div className="text-center text-[#85827d] w-1/5">
