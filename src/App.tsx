@@ -205,6 +205,19 @@ const App: React.FC = () => {
             <div className="p-1 rounded-lg bg-[#1d2025]">
               <Coins size={24} className="text-[#f3ba2f]" />
             </div>
+            <button
+              onClick={() => {
+                const nextMuted = !isMuted;
+                setIsMuted(nextMuted);
+                if (audioRef.current) {
+                  audioRef.current.muted = nextMuted;
+                  if (nextMuted) audioRef.current.pause();
+                }
+              }}
+              className="ml-auto bg-[#272a2f] text-xs px-3 py-1.5 rounded-full border border-[#43433b] text-[#f3ba2f]"
+            >
+              {isMuted ? '🔇 Muted' : '🎵 Music On'}
+            </button>
 
             <div>
               <p className="text-sm">YUSUF MUVI (CEO)</p>
@@ -323,25 +336,29 @@ const App: React.FC = () => {
                 <p className="text-[10px] font-medium text-center text-gray-400 mt-2">
                   {dailyCipherTimeLeft}
                 </p>
+                          {/* Dancing cat tap area */}
+            <div className="px-4 mt-4 flex justify-center">
+              <div
+                className={`w-80 h-80 p-4 rounded-full circle-outer cursor-pointer select-none transition-shadow ${
+                  isDancing ? 'shadow-[0_0_40px_rgba(243,186,47,0.85)]' : ''
+                }`}
+                onClick={handleCardClick}
+              >
+                <div className="w-full h-full rounded-full circle-inner flex items-center justify-center overflow-hidden">
+                  <video
+                    ref={videoRef}
+                    src="/cat-dance.mp4"
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    className="w-full h-full object-cover rounded-full mix-blend-lighten pointer-events-none"
+                  />
+                </div>
               </div>
+              <audio ref={audioRef} src="/dance-music.mp3" loop preload="auto" />
+            </div>
 
-              <div className="bg-[#272a2f] rounded-lg px-4 py-2 w-full relative">
-                <div className="dot"></div>
-
-                <img
-                  src={dailyCombo}
-                  alt="Daily Combo"
-                  className="mx-auto w-12 h-12"
-                />
-
-                <p className="text-[10px] text-center text-white mt-1">
-                  Daily combo
-                </p>
-
-                <p className="text-[10px] font-medium text-center text-gray-400 mt-2">
-                  {dailyComboTimeLeft}
-                </p>
-              </div>
 
             </div>
 
