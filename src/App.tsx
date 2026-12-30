@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import './App.css';
 
@@ -62,7 +63,7 @@ const App: React.FC = () => {
   const [dailyCipherTimeLeft, setDailyCipherTimeLeft] = useState('');
   const [dailyComboTimeLeft, setDailyComboTimeLeft] = useState('');
 
-  // Countdown timer
+  // Countdown calculations
   const calculateTimeLeft = (targetHour: number) => {
     const now = new Date();
     const target = new Date(now);
@@ -99,36 +100,54 @@ const App: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Start video and music together
+  // Start the cat video and music
   const startDance = async () => {
+    const video = videoRef.current;
+    const audio = audioRef.current;
+
+    if (!video || !audio) return;
+
     setHasStarted(true);
-    setIsPlaying(true);
 
     try {
-      if (videoRef.current) {
-        await videoRef.current.play();
+      // Start both from the beginning together
+      if (video.paused) {
+        video.currentTime = 0;
       }
 
-      if (audioRef.current) {
-        await audioRef.current.play();
+      if (audio.paused) {
+        audio.currentTime = 0;
       }
+
+      await Promise.all([
+        video.play(),
+        audio.play(),
+      ]);
+
+      setIsPlaying(true);
     } catch (error) {
-      console.error('Media playback error:', error);
+      console.error('Could not start dance and music:', error);
+      setIsPlaying(false);
     }
   };
 
-  // Pause or resume both media files
+  // Pause or resume the video and music
   const toggleMusic = async () => {
+    const video = videoRef.current;
+    const audio = audioRef.current;
+
+    if (!video || !audio) return;
+
     if (isPlaying) {
-      videoRef.current?.pause();
-      audioRef.current?.pause();
+      video.pause();
+      audio.pause();
       setIsPlaying(false);
     } else {
       await startDance();
     }
   };
 
-  // Coin tapping
+  // Handle tapping the cat
   const handleCardClick = (
     e: React.MouseEvent<HTMLDivElement>
   ) => {
@@ -156,20 +175,19 @@ const App: React.FC = () => {
       },
     ]);
 
-    // Start dancing on first tap or resume after pause
     if (!hasStarted || !isPlaying) {
       startDance();
     }
   };
 
-  // Remove floating coins after animation
+  // Remove floating coin after animation
   const handleAnimationEnd = (id: number) => {
     setClicks((prevClicks) =>
       prevClicks.filter((click) => click.id !== id)
     );
   };
 
-  // Level progress
+  // Calculate level progress
   const calculateProgress = () => {
     if (levelIndex >= levelNames.length - 1) {
       return 100;
@@ -186,11 +204,9 @@ const App: React.FC = () => {
     return Math.min(progress, 100);
   };
 
-  // Level upgrades
+  // Upgrade level
   useEffect(() => {
-    if (levelIndex >= levelNames.length - 1) {
-      return;
-    }
+    if (levelIndex >= levelNames.length - 1) return;
 
     const nextLevelMin = levelMinPoints[levelIndex + 1];
 
@@ -215,7 +231,7 @@ const App: React.FC = () => {
     return `+${profit}`;
   };
 
-  // Stop media when leaving the game
+  // Clean up media when the game is removed
   useEffect(() => {
     return () => {
       videoRef.current?.pause();
@@ -257,11 +273,9 @@ const App: React.FC = () => {
           <div className="flex items-center justify-between space-x-4 mt-3">
 
             <div className="flex items-center w-1/3">
-
               <div className="w-full">
 
                 <div className="flex justify-between">
-
                   <p className="text-sm">
                     {levelNames[levelIndex]}
                   </p>
@@ -272,26 +286,20 @@ const App: React.FC = () => {
                       {' '} / {levelNames.length}
                     </span>
                   </p>
-
                 </div>
 
                 <div className="flex items-center mt-1 border-2 border-[#43433b] rounded-full">
-
                   <div className="w-full h-2 bg-[#43433b]/[0.6] rounded-full">
-
                     <div
                       className="progress-gradient h-2 rounded-full"
                       style={{
                         width: `${calculateProgress()}%`,
                       }}
                     />
-
                   </div>
-
                 </div>
 
               </div>
-
             </div>
 
             <div className="flex items-center w-2/3 border-2 border-[#43433b] rounded-full px-3 py-[2px] bg-[#43433b]/[0.6] max-w-64">
@@ -305,13 +313,11 @@ const App: React.FC = () => {
               <div className="h-[32px] w-[2px] bg-[#43433b] mx-2" />
 
               <div className="flex-1 text-center">
-
                 <p className="text-xs text-[#85827d] font-medium">
                   Profit per hour
                 </p>
 
                 <div className="flex items-center justify-center space-x-1">
-
                   <img
                     src={dollarCoin}
                     alt="Coin"
@@ -326,9 +332,7 @@ const App: React.FC = () => {
                     size={20}
                     className="text-[#43433b]"
                   />
-
                 </div>
-
               </div>
 
               <div className="h-[32px] w-[2px] bg-[#43433b] mx-2" />
@@ -336,9 +340,7 @@ const App: React.FC = () => {
               <Settings className="text-white" />
 
             </div>
-
           </div>
-
         </div>
 
         {/* MAIN GAME AREA */}
@@ -350,7 +352,6 @@ const App: React.FC = () => {
             <div className="px-4 mt-6 flex justify-between gap-2">
 
               <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
-
                 <div className="dot" />
 
                 <img
@@ -366,11 +367,9 @@ const App: React.FC = () => {
                 <p className="text-[10px] font-medium text-center text-gray-400 mt-2">
                   {dailyRewardTimeLeft}
                 </p>
-
               </div>
 
               <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
-
                 <div className="dot" />
 
                 <img
@@ -386,11 +385,9 @@ const App: React.FC = () => {
                 <p className="text-[10px] font-medium text-center text-gray-400 mt-2">
                   {dailyCipherTimeLeft}
                 </p>
-
               </div>
 
               <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
-
                 <div className="dot" />
 
                 <img
@@ -406,14 +403,12 @@ const App: React.FC = () => {
                 <p className="text-[10px] font-medium text-center text-gray-400 mt-2">
                   {dailyComboTimeLeft}
                 </p>
-
               </div>
 
             </div>
 
             {/* COIN BALANCE */}
             <div className="px-4 mt-5 flex justify-center">
-
               <div className="px-4 py-2 flex items-center space-x-2">
 
                 <img
@@ -427,10 +422,9 @@ const App: React.FC = () => {
                 </p>
 
               </div>
-
             </div>
 
-            {/* DANCING CAT VIDEO */}
+            {/* DANCING CAT */}
             <div className="px-4 mt-4 flex justify-center">
 
               <div
@@ -457,7 +451,6 @@ const App: React.FC = () => {
                 </div>
 
               </div>
-
             </div>
 
             <p className="text-center text-xs text-gray-400 mt-4">
@@ -467,9 +460,7 @@ const App: React.FC = () => {
             </p>
 
           </div>
-
         </div>
-
       </div>
 
       {/* BACKGROUND MUSIC */}
@@ -484,58 +475,42 @@ const App: React.FC = () => {
       <div className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl bg-[#272a2f] flex justify-around items-center z-50 rounded-3xl text-xs">
 
         <div className="text-center text-[#f3ba2f] w-1/5 bg-[#1c1f24] m-1 p-2 rounded-2xl">
-
           <img
             src={dollarCoin}
             alt="Exchange"
             className="w-8 h-8 mx-auto"
           />
-
           <p className="mt-1">Exchange</p>
-
         </div>
 
         <div className="text-center text-[#85827d] w-1/5 p-2">
-
           <Mine className="w-8 h-8 mx-auto" />
-
           <p className="mt-1">Mine</p>
-
         </div>
 
         <div className="text-center text-[#85827d] w-1/5 p-2">
-
           <Friends className="w-8 h-8 mx-auto" />
-
           <p className="mt-1">Friends</p>
-
         </div>
 
         <div className="text-center text-[#85827d] w-1/5 p-2">
-
           <Coins className="w-8 h-8 mx-auto" />
-
           <p className="mt-1">Earn</p>
-
         </div>
 
         <div className="text-center text-[#85827d] w-1/5 p-2">
-
           <img
             src={hamsterCoin}
             alt="Rewards"
             className="w-8 h-8 mx-auto"
           />
-
           <p className="mt-1">Rewards</p>
-
         </div>
 
       </div>
 
-      {/* FLOATING COIN REWARDS */}
+      {/* FLOATING COINS */}
       {clicks.map((click) => (
-
         <div
           key={click.id}
           className="absolute text-3xl font-bold opacity-0 text-white pointer-events-none z-[60]"
@@ -548,7 +523,6 @@ const App: React.FC = () => {
         >
           +{pointsToAdd}
         </div>
-
       ))}
 
     </div>
