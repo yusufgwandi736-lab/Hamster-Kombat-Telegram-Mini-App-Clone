@@ -48,7 +48,11 @@ const App: React.FC = () => {
   const [clicks, setClicks] = useState<
     { id: number; x: number; y: number }[]
   >([]);
-
+  const [isMuted, setIsMuted] = useState(false);
+  const videoRef = React.useRef<HTMLVideoElement | null>(null);
+  const audioRef = React.useRef<HTMLAudioElement | null>(null);
+  const stopDanceTimeout = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  
   const [isDancing, setIsDancing] = useState(false);
 
   const pointsToAdd = 1;
