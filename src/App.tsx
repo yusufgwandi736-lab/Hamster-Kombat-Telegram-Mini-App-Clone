@@ -297,13 +297,13 @@ const App: React.FC = () => {
         </div>
 
         {/* Main game area */}
-        <div className="flex-grow mt-4 bg-[#f3ba2f] rounded-t-[48px] relative top-glow z-0">
-          <div className="absolute top-[2px] left-0 right-0 bottom-0 bg-[#1d2025] rounded-t-[46px]">
-
-            {/* Daily rewards */}
+                    {/* Daily rewards */}
             <div className="px-4 mt-6 flex justify-between gap-2">
 
-                              <img
+              <div className="bg-[#272a2f] rounded-lg px-4 py-2 w-full relative">
+                <div className="dot"></div>
+
+                <img
                   src={dailyReward}
                   alt="Daily Reward"
                   className="mx-auto w-12 h-12"
@@ -317,9 +317,6 @@ const App: React.FC = () => {
                   {dailyRewardTimeLeft}
                 </p>
               </div>
-            
-            </div>
-              
 
                               <div className="bg-[#272a2f] rounded-lg px-4 py-2 w-full relative">
                 <div className="dot"></div>
@@ -390,6 +387,7 @@ const App: React.FC = () => {
                     alt="Coin Masters Cat Mascot"
                     className={`w-full h-full object-contain ${
                                         <video
+                                  <video
                     ref={videoRef}
                     src="/cat-dance.mp4"
                     loop
@@ -398,14 +396,8 @@ const App: React.FC = () => {
                     preload="auto"
                     className="w-full h-full object-cover rounded-full mix-blend-lighten pointer-events-none"
                   />
-                </div>
-              </div>
-              <audio ref={audioRef} src="/dance-music.mp3" loop preload="auto" />
-            </div>
-
-          </div>
-        </div>
-      </div>
+                      
+                    
 
       {/* Bottom navigation */}
       <div className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl bg-[#272a2f] flex justify-around items-center z-50 rounded-3xl text-xs">
@@ -418,6 +410,28 @@ const App: React.FC = () => {
           />
           <p className="mt-1">Exchange</p>
 
+        </div>
+
+        <div className="text-center text-[#85827d] w-1/5">
+          <img
+            src={hamsterCoin}
+            alt="Rewards"
+            className="w-8 h-8 mx-auto"
+          />
+          <p className="mt-1">Rewards</p>
+                        <div className="text-center text-[#85827d] w-1/5">
+          <Mine className="w-8 h-8 mx-auto" />
+          <p className="mt-1">Mine</p>
+        </div>
+
+        <div className="text-center text-[#85827d] w-1/5">
+          <Friends className="w-8 h-8 mx-auto" />
+          <p className="mt-1">Friends</p>
+        </div>
+
+        <div className="text-center text-[#85827d] w-1/5">
+          <Coins className="w-8 h-8 mx-auto" />
+          <p className="mt-1">Earn</p>
         </div>
 
         <div className="text-center text-[#85827d] w-1/5">
@@ -447,8 +461,3 @@ const App: React.FC = () => {
         </div>
       ))}
 
-    </div>
-  );
-};
-
-export default App;
