@@ -138,7 +138,7 @@ const App: React.FC = () => {
       if (audioRef.current) audioRef.current.pause();
     }, 600);
 
-    }, 700);
+
   };
 
   const handleAnimationEnd = (id: number) => {
@@ -199,12 +199,20 @@ const App: React.FC = () => {
     <div className="bg-black flex justify-center">
       <div className="w-full bg-black text-white h-screen font-bold flex flex-col max-w-xl">
 
-        {/* Header */}
+                {/* Header */}
         <div className="px-4 z-10">
           <div className="flex items-center space-x-2 pt-4">
             <div className="p-1 rounded-lg bg-[#1d2025]">
               <Coins size={24} className="text-[#f3ba2f]" />
             </div>
+
+            <div>
+              <p className="text-sm">YUSUF MUVI (CEO)</p>
+              <p className="text-xs text-[#f3ba2f]">
+                COIN MASTERS
+              </p>
+            </div>
+
             <button
               onClick={() => {
                 const nextMuted = !isMuted;
@@ -218,14 +226,8 @@ const App: React.FC = () => {
             >
               {isMuted ? '🔇 Muted' : '🎵 Music On'}
             </button>
-
-            <div>
-              <p className="text-sm">YUSUF MUVI (CEO)</p>
-              <p className="text-xs text-[#f3ba2f]">
-                COIN MASTERS
-              </p>
-            </div>
           </div>
+
 
           <div className="flex items-center justify-between space-x-4 mt-1">
             <div className="flex items-center w-1/3">
@@ -310,17 +312,16 @@ const App: React.FC = () => {
                   alt="Daily Reward"
                   className="mx-auto w-12 h-12"
                 />
-
-                <p className="text-[10px] text-center text-white mt-1">
-                  Daily reward
-                </p>
-
                 <p className="text-[10px] font-medium text-center text-gray-400 mt-2">
                   {dailyRewardTimeLeft}
                 </p>
               </div>
+              
+                <p className="text-[10px] text-center text-white mt-1">
+                  Daily reward
+                </p>
 
-              <div className="bg-[#272a2f] rounded-lg px-4 py-2 w-full relative">
+                              <div className="bg-[#272a2f] rounded-lg px-4 py-2 w-full relative">
                 <div className="dot"></div>
 
                 <img
@@ -336,29 +337,25 @@ const App: React.FC = () => {
                 <p className="text-[10px] font-medium text-center text-gray-400 mt-2">
                   {dailyCipherTimeLeft}
                 </p>
-                          {/* Dancing cat tap area */}
-            <div className="px-4 mt-4 flex justify-center">
-              <div
-                className={`w-80 h-80 p-4 rounded-full circle-outer cursor-pointer select-none transition-shadow ${
-                  isDancing ? 'shadow-[0_0_40px_rgba(243,186,47,0.85)]' : ''
-                }`}
-                onClick={handleCardClick}
-              >
-                <div className="w-full h-full rounded-full circle-inner flex items-center justify-center overflow-hidden">
-                  <video
-                    ref={videoRef}
-                    src="/cat-dance.mp4"
-                    loop
-                    muted
-                    playsInline
-                    preload="auto"
-                    className="w-full h-full object-cover rounded-full mix-blend-lighten pointer-events-none"
-                  />
-                </div>
               </div>
-              <audio ref={audioRef} src="/dance-music.mp3" loop preload="auto" />
-            </div>
 
+              <div className="bg-[#272a2f] rounded-lg px-4 py-2 w-full relative">
+                <div className="dot"></div>
+
+                <img
+                  src={dailyCombo}
+                  alt="Daily Combo"
+                  className="mx-auto w-12 h-12"
+                />
+
+                <p className="text-[10px] text-center text-white mt-1">
+                  Daily combo
+                </p>
+
+                <p className="text-[10px] font-medium text-center text-gray-400 mt-2">
+                  {dailyComboTimeLeft}
+                </p>
+              </div>
 
             </div>
 
@@ -380,12 +377,16 @@ const App: React.FC = () => {
             {/* Dancing cat tap area */}
             <div className="px-4 mt-4 flex justify-center">
               <div
-                className="w-80 h-80 p-4 rounded-full circle-outer cursor-pointer select-none"
+                className={`w-80 h-80 p-4 rounded-full circle-outer cursor-pointer select-none transition-shadow ${
+                  isDancing ? 'shadow-[0_0_40px_rgba(243,186,47,0.85)]' : ''
+                }`}
                 onClick={handleCardClick}
               >
-                <div className="w-full h-full rounded-full circle-inner overflow-hidden">
-                  <img
-                    src={mainCharacter}
+                <div className="w-full h-full rounded-full circle-inner flex items-center justify-center overflow-hidden">
+                  <video
+                    ref={videoRef}
+                    src="/cat-dance.mp4"
+                    
                     alt="Coin Masters Cat Mascot"
                     className={`w-full h-full object-contain ${
                       isDancing ? 'cat-dancing' : ''
