@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './App.css';
 
 import {
@@ -15,6 +15,14 @@ import Settings from './icons/Settings';
 import Mine from './icons/Mine';
 import Friends from './icons/Friends';
 import Coins from './icons/Coins';
+
+type TabName = 'Exchange' | 'Mine' | 'Friends' | 'Earn' | 'Rewards';
+
+type FloatingClick = {
+  id: number;
+  x: number;
+  y: number;
+};
 
 const App: React.FC = () => {
   const levelNames = [
@@ -45,16 +53,14 @@ const App: React.FC = () => {
 
   const [levelIndex, setLevelIndex] = useState(0);
   const [points, setPoints] = useState(0);
-
-  const [clicks, setClicks] = useState<
-    { id: number; x: number; y: number }[]
-  >([]);
-
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
+  const [clicks, setClicks] = useState<FloatingClick[]>([]);
+  const [isDancing, setIsDancing] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabName>('Exchange');
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const stopDanceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const pointsToAdd = 1;
   const profitPerHour = 0;
@@ -63,7 +69,6 @@ const App: React.FC = () => {
   const [dailyCipherTimeLeft, setDailyCipherTimeLeft] = useState('');
   const [dailyComboTimeLeft, setDailyComboTimeLeft] = useState('');
 
-  // Countdown calculations
   const calculateTimeLeft = (targetHour: number) => {
     const now = new Date();
     const target = new Date(now);
@@ -74,16 +79,11 @@ const App: React.FC = () => {
       target.setUTCDate(target.getUTCDate() + 1);
     }
 
-    const diff = target.getTime() - now.getTime();
+    const difference = target.getTime() - now.getTime();
+    const hours = Math.floor(difference / 3600000);
+    const minutes = Math.floor((difference % 3600000) / 60000);
 
-    const hours = Math.floor(diff / (1000 * 60 * 60));
-    const minutes = Math.floor(
-      (diff % (1000 * 60 * 60)) / (1000 * 60)
-    );
-
-    return `${String(hours).padStart(2, '0')}:${String(
-      minutes
-    ).padStart(2, '0')}`;
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
   };
 
   useEffect(() => {
@@ -94,68 +94,47 @@ const App: React.FC = () => {
     };
 
     updateCountdowns();
-
     const interval = setInterval(updateCountdowns, 60000);
 
     return () => clearInterval(interval);
   }, []);
 
-  // Start the cat video and music
-  const startDance = async () => {
-    const video = videoRef.current;
-    const audio = audioRef.current;
-
-    if (!video || !audio) return;
-
-    setHasStarted(true);
-
-    try {
-      // Start both from the beginning together
-      if (video.paused) {
-        video.currentTime = 0;
+  useEffect(() => {
+    return () => {
+      if (stopDanceTimeout.current) {
+        clearTimeout(stopDanceTimeout.current);
       }
 
-      if (audio.paused) {
-        audio.currentTime = 0;
+      if (videoRef.current) {
+        videoRef.current.pause();
       }
 
-      await Promise.all([
-        video.play(),
-        audio.play(),
-      ]);
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+    };
+  }, []);
 
-      setIsPlaying(true);
-    } catch (error) {
-      console.error('Could not start dance and music:', error);
-      setIsPlaying(false);
+  const stopDance = () => {
+    setIsDancing(false);
+
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0;
+    }
+
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
     }
   };
 
-  // Pause or resume the video and music
-  const toggleMusic = async () => {
-    const video = videoRef.current;
-    const audio = audioRef.current;
-
-    if (!video || !audio) return;
-
-    if (isPlaying) {
-      video.pause();
-      audio.pause();
-      setIsPlaying(false);
-    } else {
-      await startDance();
-    }
-  };
-
-  // Handle tapping the cat
-  const handleCardClick = (
-    e: React.MouseEvent<HTMLDivElement>
-  ) => {
-    const card = e.currentTarget;
+  const handleCardClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    const card = event.currentTarget;
     const rect = card.getBoundingClientRect();
 
-    const x = e.clientX - rect.left - rect.width / 2;
-    const y = e.clientY - rect.top - rect.height / 2;
+    const x = event.clientX - rect.left - rect.width / 2;
+    const y = event.clientY - rect.top - rect.height / 2;
 
     card.style.transform =
       `perspective(1000px) rotateX(${-y / 10}deg) rotateY(${x / 10}deg)`;
@@ -164,54 +143,86 @@ const App: React.FC = () => {
       card.style.transform = '';
     }, 100);
 
-    setPoints((prevPoints) => prevPoints + pointsToAdd);
+    setPoints(previous => previous + pointsToAdd);
 
-    setClicks((prevClicks) => [
-      ...prevClicks,
+    setClicks(previous => [
+      ...previous,
       {
         id: Date.now() + Math.random(),
-        x: e.pageX,
-        y: e.pageY,
+        x: event.pageX,
+        y: event.pageY,
       },
     ]);
 
-    if (!hasStarted || !isPlaying) {
-      startDance();
+    setIsDancing(true);
+
+    if (videoRef.current) {
+      if (videoRef.current.paused) {
+        videoRef.current.currentTime = 0;
+        videoRef.current.play().catch(() => {
+          // The browser may block playback until another user interaction.
+        });
+      }
+    }
+
+    if (audioRef.current && !isMuted) {
+      if (audioRef.current.paused) {
+        audioRef.current.currentTime = 0;
+        audioRef.current.play().catch(() => {
+          // Playback can be blocked by browser audio settings.
+        });
+      }
+    }
+
+    if (stopDanceTimeout.current) {
+      clearTimeout(stopDanceTimeout.current);
+    }
+
+    stopDanceTimeout.current = setTimeout(() => {
+      stopDance();
+    }, 1500);
+  };
+
+  const toggleMusic = () => {
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+
+    if (audioRef.current) {
+      audioRef.current.muted = nextMuted;
+
+      if (nextMuted) {
+        audioRef.current.pause();
+      } else if (isDancing) {
+        audioRef.current.play().catch(() => {});
+      }
     }
   };
 
-  // Remove floating coin after animation
   const handleAnimationEnd = (id: number) => {
-    setClicks((prevClicks) =>
-      prevClicks.filter((click) => click.id !== id)
-    );
+    setClicks(previous => previous.filter(click => click.id !== id));
   };
 
-  // Calculate level progress
   const calculateProgress = () => {
     if (levelIndex >= levelNames.length - 1) {
       return 100;
     }
 
-    const currentLevelMin = levelMinPoints[levelIndex];
-    const nextLevelMin = levelMinPoints[levelIndex + 1];
+    const currentMinimum = levelMinPoints[levelIndex];
+    const nextMinimum = levelMinPoints[levelIndex + 1];
 
     const progress =
-      ((points - currentLevelMin) /
-        (nextLevelMin - currentLevelMin)) *
-      100;
+      ((points - currentMinimum) / (nextMinimum - currentMinimum)) * 100;
 
-    return Math.min(progress, 100);
+    return Math.max(0, Math.min(progress, 100));
   };
 
-  // Upgrade level
   useEffect(() => {
-    if (levelIndex >= levelNames.length - 1) return;
+    if (levelIndex < levelNames.length - 1) {
+      const nextMinimum = levelMinPoints[levelIndex + 1];
 
-    const nextLevelMin = levelMinPoints[levelIndex + 1];
-
-    if (points >= nextLevelMin) {
-      setLevelIndex((prev) => prev + 1);
+      if (points >= nextMinimum) {
+        setLevelIndex(previous => Math.min(previous + 1, levelNames.length - 1));
+      }
     }
   }, [points, levelIndex]);
 
@@ -231,300 +242,217 @@ const App: React.FC = () => {
     return `+${profit}`;
   };
 
-  // Clean up media when the game is removed
-  useEffect(() => {
-    return () => {
-      videoRef.current?.pause();
-      audioRef.current?.pause();
+  const renderExchange = () => (
+    <>
+      <div className="px-4 mt-6 flex justify-between gap-2">
+        <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
+          <div className="dot"></div>
+          <img src={dailyReward} alt="Daily Reward" className="mx-auto w-12 h-12" />
+          <p className="text-[10px] text-center mt-1">Daily reward</p>
+          <p className="text-[10px] text-center text-gray-400 mt-2">
+            {dailyRewardTimeLeft}
+          </p>
+        </div>
+
+        <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
+          <div className="dot"></div>
+          <img src={dailyCipher} alt="Daily Cipher" className="mx-auto w-12 h-12" />
+          <p className="text-[10px] text-center mt-1">Daily cipher</p>
+          <p className="text-[10px] text-center text-gray-400 mt-2">
+            {dailyCipherTimeLeft}
+          </p>
+        </div>
+
+        <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
+          <div className="dot"></div>
+          <img src={dailyCombo} alt="Daily Combo" className="mx-auto w-12 h-12" />
+          <p className="text-[10px] text-center mt-1">Daily combo</p>
+          <p className="text-[10px] text-center text-gray-400 mt-2">
+            {dailyComboTimeLeft}
+          </p>
+        </div>
+      </div>
+
+      <div className="px-4 mt-4 flex justify-center">
+        <div className="px-4 py-2 flex items-center space-x-2">
+          <img src={dollarCoin} alt="Coin" className="w-10 h-10" />
+          <p className="text-4xl text-white">{points.toLocaleString()}</p>
+        </div>
+      </div>
+
+      <div className="px-4 mt-4 flex justify-center">
+        <div
+          className={`w-80 h-80 p-4 rounded-full circle-outer cursor-pointer select-none ${
+            isDancing ? 'shadow-[0_0_40px_rgba(243,186,47,0.85)]' : ''
+          }`}
+          onClick={handleCardClick}
+        >
+          <div className="w-full h-full rounded-full circle-inner flex items-center justify-center overflow-hidden">
+            <video
+              ref={videoRef}
+              src="/cat-dance.mp4"
+              loop
+              muted
+              playsInline
+              preload="auto"
+              className="w-full h-full object-contain pointer-events-none"
+            />
+          </div>
+        </div>
+      </div>
+
+      <audio
+        ref={audioRef}
+        src="/dance-music.mp3"
+        loop
+        preload="auto"
+        muted={isMuted}
+      />
+    </>
+  );
+
+  const renderOtherTab = () => {
+    const descriptions: Record<Exclude<TabName, 'Exchange'>, string> = {
+      Mine: 'Explore upgrades and improve your Coin Masters game.',
+      Friends: 'Your friends and referral features will appear here.',
+      Earn: 'Complete available activities to earn game coins.',
+      Rewards: 'Your daily rewards and achievements will appear here.',
     };
-  }, []);
+
+    if (activeTab === 'Exchange') {
+      return renderExchange();
+    }
+
+    return (
+      <div className="px-6 py-12 text-center">
+        <div className="mx-auto mb-5 w-20 h-20 rounded-full bg-[#272a2f] flex items-center justify-center">
+          {activeTab === 'Mine' && <Mine className="w-12 h-12 text-[#f3ba2f]" />}
+          {activeTab === 'Friends' && <Friends className="w-12 h-12 text-[#f3ba2f]" />}
+          {activeTab === 'Earn' && <Coins className="w-12 h-12 text-[#f3ba2f]" />}
+          {activeTab === 'Rewards' && (
+            <img src={hamsterCoin} alt="Rewards" className="w-12 h-12" />
+          )}
+        </div>
+
+        <h2 className="text-2xl text-[#f3ba2f]">{activeTab}</h2>
+        <p className="text-sm text-gray-400 mt-3">{descriptions[activeTab]}</p>
+        <p className="text-sm mt-6">
+          Your balance: {points.toLocaleString()} coins
+        </p>
+      </div>
+    );
+  };
+
+  const tabs: TabName[] = ['Exchange', 'Mine', 'Friends', 'Earn', 'Rewards'];
 
   return (
-    <div className="bg-black flex justify-center min-h-screen">
+    <div className="min-h-screen bg-black flex justify-center text-white">
+      <div className="w-full max-w-xl bg-black min-h-screen font-bold flex flex-col pb-24">
 
-      <div className="w-full bg-black text-white h-screen font-bold flex flex-col max-w-xl overflow-hidden">
-
-        {/* HEADER */}
         <div className="px-4 z-10">
-
           <div className="flex items-center space-x-2 pt-4">
-
             <div className="p-1 rounded-lg bg-[#1d2025]">
               <Coins size={24} className="text-[#f3ba2f]" />
             </div>
 
             <div>
               <p className="text-sm">YUSUF MUVI (CEO)</p>
-              <p className="text-xs text-[#f3ba2f]">
-                COIN MASTERS
-              </p>
+              <p className="text-xs text-[#f3ba2f]">COIN MASTERS</p>
             </div>
 
             <button
+              type="button"
               onClick={toggleMusic}
               className="ml-auto bg-[#272a2f] text-xs px-3 py-2 rounded-full border border-[#43433b] text-[#f3ba2f]"
             >
-              {isPlaying ? '⏸ Pause' : '▶ Play Music'}
+              {isMuted ? 'Music Off' : 'Music On'}
             </button>
-
           </div>
 
-          {/* LEVEL AND PROFIT */}
-          <div className="flex items-center justify-between space-x-4 mt-3">
+          <div className="flex items-center justify-between gap-3 mt-3">
+            <div className="flex-1">
+              <div className="flex justify-between">
+                <p className="text-sm">{levelNames[levelIndex]}</p>
+                <p className="text-sm">
+                  {levelIndex + 1}
+                  <span className="text-[#95908a]"> / {levelNames.length}</span>
+                </p>
+              </div>
 
-            <div className="flex items-center w-1/3">
-              <div className="w-full">
-
-                <div className="flex justify-between">
-                  <p className="text-sm">
-                    {levelNames[levelIndex]}
-                  </p>
-
-                  <p className="text-sm">
-                    {levelIndex + 1}
-                    <span className="text-[#95908a]">
-                      {' '} / {levelNames.length}
-                    </span>
-                  </p>
+              <div className="mt-2 border-2 border-[#43433b] rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-[#43433b]/[0.6] rounded-full">
+                  <div
+                    className="progress-gradient h-2 rounded-full"
+                    style={{ width: `${calculateProgress()}%` }}
+                  />
                 </div>
-
-                <div className="flex items-center mt-1 border-2 border-[#43433b] rounded-full">
-                  <div className="w-full h-2 bg-[#43433b]/[0.6] rounded-full">
-                    <div
-                      className="progress-gradient h-2 rounded-full"
-                      style={{
-                        width: `${calculateProgress()}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-
               </div>
             </div>
 
-            <div className="flex items-center w-2/3 border-2 border-[#43433b] rounded-full px-3 py-[2px] bg-[#43433b]/[0.6] max-w-64">
-
-              <img
-                src={dollarCoin}
-                alt="Coin Masters Exchange"
-                className="w-8 h-8"
-              />
-
-              <div className="h-[32px] w-[2px] bg-[#43433b] mx-2" />
-
-              <div className="flex-1 text-center">
-                <p className="text-xs text-[#85827d] font-medium">
-                  Profit per hour
-                </p>
-
-                <div className="flex items-center justify-center space-x-1">
-                  <img
-                    src={dollarCoin}
-                    alt="Coin"
-                    className="w-[18px] h-[18px]"
-                  />
-
-                  <p className="text-sm">
-                    {formatProfitPerHour(profitPerHour)}
-                  </p>
-
-                  <Info
-                    size={20}
-                    className="text-[#43433b]"
-                  />
-                </div>
+            <div className="flex items-center border-2 border-[#43433b] rounded-full px-3 py-2 bg-[#43433b]/[0.6]">
+              <img src={dollarCoin} alt="Coin" className="w-7 h-7" />
+              <div className="ml-2">
+                <p className="text-[10px] text-[#85827d]">Profit per hour</p>
+                <p className="text-sm">{formatProfitPerHour(profitPerHour)}</p>
               </div>
-
-              <div className="h-[32px] w-[2px] bg-[#43433b] mx-2" />
-
-              <Settings className="text-white" />
-
+              <div className="ml-2">
+                <Info size={18} className="text-[#85827d]" />
+              </div>
+              <div className="ml-2">
+                <Settings className="w-5 h-5 text-white" />
+              </div>
             </div>
           </div>
         </div>
 
-        {/* MAIN GAME AREA */}
-        <div className="flex-grow mt-4 bg-[#f3ba2f] rounded-t-[48px] relative top-glow z-0 min-h-0">
-
-          <div className="absolute top-[2px] left-0 right-0 bottom-0 bg-[#1d2025] rounded-t-[46px] overflow-y-auto pb-24">
-
-            {/* DAILY REWARDS */}
-            <div className="px-4 mt-6 flex justify-between gap-2">
-
-              <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
-                <div className="dot" />
-
-                <img
-                  src={dailyReward}
-                  alt="Daily Reward"
-                  className="mx-auto w-12 h-12"
-                />
-
-                <p className="text-[10px] text-center text-white mt-1">
-                  Daily reward
-                </p>
-
-                <p className="text-[10px] font-medium text-center text-gray-400 mt-2">
-                  {dailyRewardTimeLeft}
-                </p>
-              </div>
-
-              <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
-                <div className="dot" />
-
-                <img
-                  src={dailyCipher}
-                  alt="Daily Cipher"
-                  className="mx-auto w-12 h-12"
-                />
-
-                <p className="text-[10px] text-center text-white mt-1">
-                  Daily cipher
-                </p>
-
-                <p className="text-[10px] font-medium text-center text-gray-400 mt-2">
-                  {dailyCipherTimeLeft}
-                </p>
-              </div>
-
-              <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
-                <div className="dot" />
-
-                <img
-                  src={dailyCombo}
-                  alt="Daily Combo"
-                  className="mx-auto w-12 h-12"
-                />
-
-                <p className="text-[10px] text-center text-white mt-1">
-                  Daily combo
-                </p>
-
-                <p className="text-[10px] font-medium text-center text-gray-400 mt-2">
-                  {dailyComboTimeLeft}
-                </p>
-              </div>
-
-            </div>
-
-            {/* COIN BALANCE */}
-            <div className="px-4 mt-5 flex justify-center">
-              <div className="px-4 py-2 flex items-center space-x-2">
-
-                <img
-                  src={dollarCoin}
-                  alt="Coin"
-                  className="w-10 h-10"
-                />
-
-                <p className="text-4xl text-white">
-                  {points.toLocaleString()}
-                </p>
-
-              </div>
-            </div>
-
-            {/* DANCING CAT */}
-            <div className="px-4 mt-4 flex justify-center">
-
-              <div
-                className={`w-80 h-80 max-w-[85vw] max-h-[85vw] p-4 rounded-full circle-outer cursor-pointer select-none transition-shadow ${
-                  isPlaying
-                    ? 'shadow-[0_0_40px_rgba(243,186,47,0.85)]'
-                    : ''
-                }`}
-                onClick={handleCardClick}
-              >
-
-                <div className="w-full h-full rounded-full circle-inner flex items-center justify-center overflow-hidden">
-
-                  <video
-                    ref={videoRef}
-                    src="/cat-dance.mp4"
-                    loop
-                    muted
-                    playsInline
-                    preload="auto"
-                    className="w-full h-full object-cover rounded-full pointer-events-none"
-                  />
-
-                </div>
-
-              </div>
-            </div>
-
-            <p className="text-center text-xs text-gray-400 mt-4">
-              {isPlaying
-                ? 'Tap the dancing cat to collect coins!'
-                : 'Tap the cat to start dancing and collect coins!'}
-            </p>
-
+        <div className="flex-grow mt-4 bg-[#f3ba2f] rounded-t-[48px] relative top-glow">
+          <div className="absolute inset-[2px_0_0] bg-[#1d2025] rounded-t-[46px] overflow-y-auto">
+            {renderOtherTab()}
           </div>
         </div>
       </div>
 
-      {/* BACKGROUND MUSIC */}
-      <audio
-        ref={audioRef}
-        src="/dance-music.mp3"
-        loop
-        preload="auto"
-      />
-
-      {/* BOTTOM NAVIGATION */}
-      <div className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl bg-[#272a2f] flex justify-around items-center z-50 rounded-3xl text-xs">
-
-        <div className="text-center text-[#f3ba2f] w-1/5 bg-[#1c1f24] m-1 p-2 rounded-2xl">
-          <img
-            src={dollarCoin}
-            alt="Exchange"
-            className="w-8 h-8 mx-auto"
-          />
-          <p className="mt-1">Exchange</p>
-        </div>
-
-        <div className="text-center text-[#85827d] w-1/5 p-2">
-          <Mine className="w-8 h-8 mx-auto" />
-          <p className="mt-1">Mine</p>
-        </div>
-
-        <div className="text-center text-[#85827d] w-1/5 p-2">
-          <Friends className="w-8 h-8 mx-auto" />
-          <p className="mt-1">Friends</p>
-        </div>
-
-        <div className="text-center text-[#85827d] w-1/5 p-2">
-          <Coins className="w-8 h-8 mx-auto" />
-          <p className="mt-1">Earn</p>
-        </div>
-
-        <div className="text-center text-[#85827d] w-1/5 p-2">
-          <img
-            src={hamsterCoin}
-            alt="Rewards"
-            className="w-8 h-8 mx-auto"
-          />
-          <p className="mt-1">Rewards</p>
-        </div>
-
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl bg-[#272a2f] flex justify-around items-center z-50 rounded-3xl text-xs">
+        {tabs.map(tab => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setActiveTab(tab)}
+            className={`text-center w-1/5 m-1 p-2 rounded-2xl ${
+              activeTab === tab
+                ? 'bg-[#1c1f24] text-[#f3ba2f]'
+                : 'text-[#85827d]'
+            }`}
+          >
+            {tab === 'Exchange' && (
+              <img src={dollarCoin} alt="" className="w-8 h-8 mx-auto" />
+            )}
+            {tab === 'Mine' && <Mine className="w-8 h-8 mx-auto" />}
+            {tab === 'Friends' && <Friends className="w-8 h-8 mx-auto" />}
+            {tab === 'Earn' && <Coins className="w-8 h-8 mx-auto" />}
+            {tab === 'Rewards' && (
+              <img src={hamsterCoin} alt="" className="w-8 h-8 mx-auto" />
+            )}
+            <p className="mt-1">{tab}</p>
+          </button>
+        ))}
       </div>
 
-      {/* FLOATING COINS */}
-      {clicks.map((click) => (
-        <div
-          key={click.id}
-          className="absolute text-3xl font-bold opacity-0 text-white pointer-events-none z-[60]"
-          style={{
-            top: `${click.y - 42}px`,
-            left: `${click.x - 20}px`,
-            animation: 'float 1s ease-out',
-          }}
-          onAnimationEnd={() => handleAnimationEnd(click.id)}
-        >
-          +{pointsToAdd}
-        </div>
-      ))}
-
+      {activeTab === 'Exchange' &&
+        clicks.map(click => (
+          <div
+            key={click.id}
+            className="absolute text-4xl font-bold opacity-0 text-white pointer-events-none z-50"
+            style={{
+              top: `${click.y - 42}px`,
+              left: `${click.x - 28}px`,
+              animation: 'float 1s ease-out',
+            }}
+            onAnimationEnd={() => handleAnimationEnd(click.id)}
+          >
+            +{pointsToAdd}
+          </div>
+        ))}
     </div>
   );
 };
