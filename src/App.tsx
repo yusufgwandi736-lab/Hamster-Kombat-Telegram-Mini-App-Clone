@@ -25,6 +25,11 @@ type FloatingClick = {
 };
 
 const App: React.FC = () => {
+  const [isAppLoading, setIsAppLoading] = useState(true);
+const [loadingProgress, setLoadingProgress] = useState(0);
+const [loadingStatus, setLoadingStatus] = useState('Preparing Coin Masters...');
+const [loadingError, setLoadingError] = useState(false);
+const [loadAttempt, setLoadAttempt] = useState(0);
   const levelNames = [
     'Bronze',
     'Silver',
