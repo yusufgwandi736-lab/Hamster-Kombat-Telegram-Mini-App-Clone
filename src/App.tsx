@@ -587,3 +587,87 @@ const App: React.FC = () => {
       </div>
     );
   }
+  const renderOtherTab = (tab: TabName) => (
+    <div className="px-4 py-10 text-center">
+      <p className="text-[#f3ba2f] text-2xl">{tab.toUpperCase()}</p>
+      <p className="text-gray-400 text-sm mt-3">
+        This section is coming soon!
+      </p>
+      <div className="mt-5">
+        {renderGameCharacter()}
+      </div>
+      <p className="text-white mt-4">
+        Your balance: {points.toLocaleString()} coins
+      </p>
+    </div>
+  );
+
+  const navItems = [
+    { name: 'Exchange' as TabName, icon: <Coins /> },
+    { name: 'Games' as TabName, icon: <Info /> },
+    { name: 'Mine' as TabName, icon: <Mine /> },
+    { name: 'Friends' as TabName, icon: <Friends /> },
+    { name: 'Earn' as TabName, icon: <Settings /> },
+    { name: 'Rewards' as TabName, icon: <Info /> },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#1c1c1e] text-white pb-24">
+      <header className="px-4 pt-6 pb-3 text-center">
+        <h1 className="text-2xl font-bold text-[#f3ba2f]">
+          COIN MASTERS
+        </h1>
+        <p className="text-xs text-gray-400 mt-1">
+          YOUR CAT. YOUR EMPIRE. YOUR COINS.
+        </p>
+
+        <div className="mt-4 bg-[#272a2f] rounded-xl p-3">
+          <div className="flex justify-between text-xs mb-2">
+            <span>{levelNames[levelIndex]} Level</span>
+            <span>{points.toLocaleString()} coins</span>
+          </div>
+          <div className="w-full h-2 bg-black rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[#f3ba2f] rounded-full transition-all"
+              style={{ width: `${calculateProgress()}%` }}
+            />
+          </div>
+        </div>
+      </header>
+
+      <main className="min-h-[55vh]">
+        {activeTab === 'Exchange' && renderExchange()}
+        {activeTab === 'Games' && renderSelectedGame()}
+        {activeTab !== 'Exchange' &&
+          activeTab !== 'Games' &&
+          renderOtherTab(activeTab)}
+      </main>
+
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#272a2f] border-t border-[#514326] px-1 py-2">
+        <div className="grid grid-cols-6 gap-1">
+          {navItems.map(item => (
+            <button
+              key={item.name}
+              type="button"
+              onClick={() => {
+                setActiveTab(item.name);
+                setSelectedGame(null);
+                setGameMessage('');
+              }}
+              className={`flex flex-col items-center justify-center gap-1 py-2 rounded-lg text-[10px] ${
+                activeTab === item.name
+                  ? 'text-[#f3ba2f] bg-[#3a3020]'
+                  : 'text-gray-400'
+              }`}
+            >
+              <span className="text-lg">{item.icon}</span>
+              <span>{item.name}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+    </div>
+  );
+};
+
+export default App;
