@@ -528,6 +528,49 @@ const [loadAttempt, setLoadAttempt] = useState(0);
           </div>
         ))}
     </div>
+    {isAppLoading && (
+  <div className="game-loader">
+    <div className="loader-content">
+      <div className="loader-crown">♛</div>
+
+      <h1>COIN MASTERS</h1>
+      <p className="loader-subtitle">YUSUF MUVI (CEO)</p>
+
+      <div className="loader-mascot-stage">
+        <div className="loader-ring loader-ring-one"></div>
+        <div className="loader-ring loader-ring-two"></div>
+
+        <img
+          src="/coin-masters-cat.png"
+          alt="Coin Masters Cat"
+          className="loader-mascot"
+        />
+      </div>
+
+      <div className="loader-progress-track">
+        <div
+          className="loader-progress-fill"
+          style={{ width: `${loadingProgress}%` }}
+        ></div>
+      </div>
+
+      <p className="loader-status">
+        {loadingError ? 'Loading failed. Please retry.' : loadingStatus}
+      </p>
+
+      <p className="loader-percentage">{loadingProgress}%</p>
+
+      {loadingError && (
+        <button
+          className="loader-retry"
+          onClick={() => setLoadAttempt(value => value + 1)}
+        >
+          RETRY
+        </button>
+      )}
+    </div>
+  </div>
+)}
   );
 };
 
