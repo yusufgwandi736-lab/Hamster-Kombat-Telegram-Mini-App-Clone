@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from 'react';
 import './App.css';
 
@@ -24,13 +25,6 @@ type FloatingClick = {
 };
 
 const App: React.FC = () => {
-  // LOADING STATES
-  const [isAppLoading, setIsAppLoading] = useState(true);
-  const [loadingProgress, setLoadingProgress] = useState(0);
-  const [loadingStatus, setLoadingStatus] = useState('Preparing Coin Masters...');
-  const [loadingError, setLoadingError] = useState(false);
-  const [loadAttempt, setLoadAttempt] = useState(0);
-
   const levelNames = [
     'Bronze',
     'Silver',
@@ -75,6 +69,13 @@ const App: React.FC = () => {
   const [dailyCipherTimeLeft, setDailyCipherTimeLeft] = useState('');
   const [dailyComboTimeLeft, setDailyComboTimeLeft] = useState('');
 
+  // TELEGRAM WEB APP
+  useEffect(() => {
+    const telegram = (window as any).Telegram?.WebApp;
+    telegram?.expand?.();
+    telegram?.ready?.();
+  }, []);
+
   // COUNTDOWN CALCULATION
   const calculateTimeLeft = (targetHour: number) => {
     const now = new Date();
@@ -102,6 +103,7 @@ const App: React.FC = () => {
     };
 
     updateCountdowns();
+
     const interval = setInterval(updateCountdowns, 60000);
 
     return () => clearInterval(interval);
@@ -123,101 +125,6 @@ const App: React.FC = () => {
       }
     };
   }, []);
-
-  // LOADING SCREEN
-  useEffect(() => {
-    let cancelled = false;
-    const minimumDisplayTime = 4000;
-    const loadingStartedAt = Date.now();
-
-    const assets = [
-      dollarCoin,
-      hamsterCoin,
-      dailyCipher,
-      dailyCombo,
-      dailyReward,
-      '/coin-masters-loading.gif',
-    ];
-
-    const loadImage = (src: string) =>
-      new Promise<void>((resolve, reject) => {
-        const img = new Image();
-
-        img.onload = () => resolve();
-        img.onerror = () => reject(
-          new Error(`Unable to load ${src}`)
-        );
-
-        img.src = src;
-
-        if (img.complete) {
-          if (img.naturalWidth > 0) {
-            resolve();
-          } else {
-            reject(new Error(`Unable to load ${src}`));
-          }
-        }
-      });
-
-    const startLoading = async () => {
-      setLoadingError(false);
-      setLoadingProgress(0);
-      setLoadingStatus('Preparing Coin Masters...');
-
-      try {
-        await Promise.all(
-          assets.map(async (asset, index) => {
-            await loadImage(asset);
-
-            if (cancelled) return;
-
-            setLoadingProgress(previous =>
-              Math.max(
-                previous,
-                Math.round(((index + 1) / assets.length) * 100)
-              )
-            );
-
-            setLoadingStatus('Loading game assets...');
-          })
-        );
-
-        if (cancelled) return;
-
-        setLoadingProgress(100);
-        setLoadingStatus('Welcome to Coin Masters!');
-
-        const elapsed = Date.now() - loadingStartedAt;
-        const remaining = Math.max(
-          0,
-          minimumDisplayTime - elapsed
-        );
-
-        if (remaining > 0) {
-          await new Promise(resolve => setTimeout(resolve, remaining));
-        }
-
-        if (cancelled) return;
-
-        const telegram = (window as any).Telegram?.WebApp;
-        telegram?.expand?.();
-        telegram?.ready?.();
-
-        setIsAppLoading(false);
-      } catch {
-        if (!cancelled) {
-          setLoadingError(true);
-          setLoadingStatus('Unable to load game assets.');
-        }
-      }
-    };
-
-    startLoading();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [loadAttempt]);
 
   // STOP GAMEPLAY DANCE
   const stopDance = () => {
@@ -459,7 +366,6 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-black flex justify-center text-white">
-
       <div className="w-full max-w-xl bg-black min-h-screen font-bold flex flex-col pb-24">
 
         <div className="px-4 z-10">
@@ -568,46 +474,6 @@ const App: React.FC = () => {
             +{pointsToAdd}
           </div>
         ))}
-
-      {/* FULL-SCREEN ANIMATED LOADING */}
-      {isAppLoading && (
-        <div className="game-loader">
-          <img
-            src="/coin-masters-loading.gif"
-            alt="Coin Masters animated loading screen"
-            className="loader-fullscreen-gif"
-          />
-
-          <div className="loader-overlay">
-            <div className="loader-progress-track">
-              <div
-                className="loader-progress-fill"
-                style={{ width: `${loadingProgress}%` }}
-              />
-            </div>
-
-            <p className="loader-status">
-              {loadingError
-                ? 'Loading failed. Please retry.'
-                : loadingStatus}
-            </p>
-
-            <p className="loader-percentage">
-              {loadingProgress}%
-            </p>
-
-            {loadingError && (
-              <button
-                className="loader-retry"
-                onClick={() => setLoadAttempt(value => value + 1)}
-              >
-                RETRY
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
     </div>
   );
 };
