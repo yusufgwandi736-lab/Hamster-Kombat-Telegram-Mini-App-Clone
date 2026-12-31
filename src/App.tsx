@@ -119,6 +119,75 @@ const [loadAttempt, setLoadAttempt] = useState(0);
       }
     };
   }, []);
+  useEffect(() => {
+  let cancelled = false;
+
+  const assets = [
+    dollarCoin,
+    hamsterCoin,
+    dailyCipher,
+    dailyCombo,
+    dailyReward,
+    '/coin-masters-cat.png',
+  ];
+
+  const loadImage = (src: string) =>
+    new Promise<void>((resolve, reject) => {
+      const img = new Image();
+
+      img.onload = () => resolve();
+      img.onerror = () => reject();
+
+      img.src = src;
+
+      if (img.complete && img.naturalWidth > 0) {
+        resolve();
+      }
+    });
+
+  const startLoading = async () => {
+    setLoadingError(false);
+    setLoadingProgress(0);
+
+    try {
+      for (let i = 0; i < assets.length; i++) {
+        await loadImage(assets[i]);
+
+        if (cancelled) return;
+
+        setLoadingProgress(
+          Math.round(((i + 1) / assets.length) * 100)
+        );
+
+        setLoadingStatus(
+          i === assets.length - 1
+            ? 'Almost ready...'
+            : 'Loading game assets...'
+        );
+      }
+
+      if (cancelled) return;
+
+      setLoadingStatus('Welcome to Coin Masters!');
+
+      const telegram = (window as any).Telegram?.WebApp;
+      telegram?.expand?.();
+      telegram?.ready?.();
+
+      setIsAppLoading(false);
+    } catch {
+      if (!cancelled) {
+        setLoadingError(true);
+      }
+    }
+  };
+
+  startLoading();
+
+  return () => {
+    cancelled = true;
+  };
+}, [loadAttempt]);
 
   const stopDance = () => {
     setIsDancing(false);
