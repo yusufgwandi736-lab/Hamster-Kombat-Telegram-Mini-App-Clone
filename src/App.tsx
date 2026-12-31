@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import './App.css';
 
@@ -7,7 +6,6 @@ import {
   dailyCombo,
   dailyReward,
   dollarCoin,
-  hamsterCoin,
 } from './images';
 
 import Info from './icons/Info';
@@ -16,13 +14,7 @@ import Mine from './icons/Mine';
 import Friends from './icons/Friends';
 import Coins from './icons/Coins';
 
-type TabName =
-  | 'Exchange'
-  | 'Games'
-  | 'Mine'
-  | 'Friends'
-  | 'Earn'
-  | 'Rewards';
+type TabName = 'Exchange' | 'Games' | 'Mine' | 'Friends' | 'Earn' | 'Rewards';
 
 type GameName =
   | 'Coin Runner'
@@ -54,35 +46,18 @@ const accessories = [
 
 const App: React.FC = () => {
   const levelNames = [
-    'Bronze',
-    'Silver',
-    'Gold',
-    'Platinum',
-    'Diamond',
-    'Epic',
-    'Legendary',
-    'Master',
-    'GrandMaster',
-    'Lord',
+    'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond',
+    'Epic', 'Legendary', 'Master', 'GrandMaster', 'Lord',
   ];
 
   const levelMinPoints = [
-    0,
-    5000,
-    25000,
-    100000,
-    1000000,
-    2000000,
-    10000000,
-    50000000,
-    100000000,
-    1000000000,
+    0, 5000, 25000, 100000, 1000000,
+    2000000, 10000000, 50000000, 100000000, 1000000000,
   ];
 
   const [levelIndex, setLevelIndex] = useState(0);
   const [points, setPoints] = useState(0);
   const [clicks, setClicks] = useState<FloatingClick[]>([]);
-  const [isDancing, setIsDancing] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [activeTab, setActiveTab] = useState<TabName>('Exchange');
 
@@ -100,29 +75,23 @@ const App: React.FC = () => {
   const [ownedAccessories, setOwnedAccessories] = useState<string[]>([]);
   const [selectedAccessory, setSelectedAccessory] = useState('Original Outfit');
 
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const stopDanceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const pointsToAdd = 1;
-  const profitPerHour = 0;
 
   const [dailyRewardTimeLeft, setDailyRewardTimeLeft] = useState('');
   const [dailyCipherTimeLeft, setDailyCipherTimeLeft] = useState('');
   const [dailyComboTimeLeft, setDailyComboTimeLeft] = useState('');
 
-  // TELEGRAM WEB APP
   useEffect(() => {
     const telegram = (window as any).Telegram?.WebApp;
-    telegram?.expand?.();
     telegram?.ready?.();
+    telegram?.expand?.();
   }, []);
 
-  // COUNTDOWN CALCULATION
   const calculateTimeLeft = (targetHour: number) => {
     const now = new Date();
     const target = new Date(now);
-
     target.setUTCHours(targetHour, 0, 0, 0);
 
     if (now.getUTCHours() >= targetHour) {
@@ -136,7 +105,6 @@ const App: React.FC = () => {
     return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
   };
 
-  // DAILY COUNTDOWNS
   useEffect(() => {
     const updateCountdowns = () => {
       setDailyRewardTimeLeft(calculateTimeLeft(0));
@@ -145,45 +113,18 @@ const App: React.FC = () => {
     };
 
     updateCountdowns();
-
     const interval = setInterval(updateCountdowns, 60000);
-
     return () => clearInterval(interval);
   }, []);
 
-  // GAME MEDIA CLEANUP
   useEffect(() => {
     return () => {
-      if (stopDanceTimeout.current) {
-        clearTimeout(stopDanceTimeout.current);
-      }
-
-      if (videoRef.current) {
-        videoRef.current.pause();
-      }
-
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
+      if (stopDanceTimeout.current) clearTimeout(stopDanceTimeout.current);
+      if (videoRef.current) videoRef.current.pause();
+      if (audioRef.current) audioRef.current.pause();
     };
   }, []);
 
-  // STOP GAMEPLAY DANCE
-  const stopDance = () => {
-    setIsDancing(false);
-
-    if (videoRef.current) {
-      videoRef.current.pause();
-      videoRef.current.currentTime = 0;
-    }
-
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-    }
-  };
-
-  // PLAY THE SAME CAT ANIMATION
   const playCatAnimation = () => {
     if (videoRef.current) {
       videoRef.current.currentTime = 0;
@@ -196,11 +137,19 @@ const App: React.FC = () => {
     }
   };
 
-  // HANDLE MAIN GAME TAPS
-  const handleCardClick = (
-    event: React.MouseEvent<HTMLDivElement>
-  ) => {
-    setPoints(previous => previous + pointsToAdd);
+  const stopDance = () => {
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0;
+    }
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  };
+
+  const handleCardClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    setPoints(previous => previous + 1);
 
     setClicks(previous => [
       ...previous,
@@ -211,100 +160,63 @@ const App: React.FC = () => {
       },
     ]);
 
-    setIsDancing(true);
     playCatAnimation();
 
-    if (stopDanceTimeout.current) {
-      clearTimeout(stopDanceTimeout.current);
-    }
-
-    stopDanceTimeout.current = setTimeout(() => {
-      stopDance();
-    }, 1500);
+    if (stopDanceTimeout.current) clearTimeout(stopDanceTimeout.current);
+    stopDanceTimeout.current = setTimeout(stopDance, 1500);
   };
 
-  // MUSIC CONTROL
   const toggleMusic = () => {
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
 
     if (audioRef.current) {
       audioRef.current.muted = nextMuted;
-
       if (nextMuted) {
         audioRef.current.pause();
-      } else if (isDancing) {
+      } else {
         audioRef.current.play().catch(() => {});
       }
     }
   };
 
-  // FLOATING TAP NUMBERS
   const handleAnimationEnd = (id: number) => {
-    setClicks(previous =>
-      previous.filter(click => click.id !== id)
-    );
+    setClicks(previous => previous.filter(click => click.id !== id));
   };
 
-  // LEVEL PROGRESS
   const calculateProgress = () => {
-    if (levelIndex >= levelNames.length - 1) {
-      return 100;
-    }
+    if (levelIndex >= levelNames.length - 1) return 100;
 
     const currentMinimum = levelMinPoints[levelIndex];
     const nextMinimum = levelMinPoints[levelIndex + 1];
 
-    const progress =
-      ((points - currentMinimum) /
-        (nextMinimum - currentMinimum)) * 100;
-
-    return Math.max(0, Math.min(progress, 100));
+    return Math.max(
+      0,
+      Math.min(
+        ((points - currentMinimum) / (nextMinimum - currentMinimum)) * 100,
+        100
+      )
+    );
   };
 
-  // LEVEL UPDATE
   useEffect(() => {
     if (levelIndex < levelNames.length - 1) {
-      const nextMinimum = levelMinPoints[levelIndex + 1];
-
-      if (points >= nextMinimum) {
-        setLevelIndex(previous =>
-          Math.min(previous + 1, levelNames.length - 1)
-        );
+      if (points >= levelMinPoints[levelIndex + 1]) {
+        setLevelIndex(previous => Math.min(previous + 1, levelNames.length - 1));
       }
     }
   }, [points, levelIndex]);
 
-  // PROFIT DISPLAY
-  const formatProfitPerHour = (profit: number) => {
-    if (profit >= 1000000000) {
-      return `+${(profit / 1000000000).toFixed(2)}B`;
-    }
-
-    if (profit >= 1000000) {
-      return `+${(profit / 1000000).toFixed(2)}M`;
-    }
-
-    if (profit >= 1000) {
-      return `+${(profit / 1000).toFixed(2)}K`;
-    }
-
-    return `+${profit}`;
-  };
-
-  // OPEN A GAME
   const openGame = (game: GameName) => {
     setSelectedGame(game);
     setGameMessage('');
   };
 
-  // RETURN TO GAME HUB
   const backToGames = () => {
     setSelectedGame(null);
     setGameMessage('');
   };
 
-  // RUNNER ACTIONS
   const runnerAction = (action: string) => {
     setRunnerDistance(previous => previous + 10);
     setRunnerCoins(previous => previous + 1);
@@ -313,7 +225,6 @@ const App: React.FC = () => {
     playCatAnimation();
   };
 
-  // TYCOON PURCHASE
   const buyBusiness = (business: typeof businesses[number]) => {
     if (ownedBusinesses.includes(business.name)) {
       setGameMessage('You already own this business.');
@@ -327,10 +238,9 @@ const App: React.FC = () => {
 
     setPoints(previous => previous - business.cost);
     setOwnedBusinesses(previous => [...previous, business.name]);
-    setGameMessage(`${business.name} purchased successfully!`);
+    setGameMessage(`${business.name} purchased!`);
   };
 
-  // TYCOON MANUAL COLLECTION
   const collectTycoonCoins = () => {
     const reward = ownedBusinesses.reduce((total, name) => {
       const business = businesses.find(item => item.name === name);
@@ -347,7 +257,6 @@ const App: React.FC = () => {
     setGameMessage(`Your businesses earned ${reward} coins!`);
   };
 
-  // RHYTHM TAP
   const hitBeat = () => {
     setRhythmScore(previous => previous + 1);
     setPoints(previous => previous + 1);
@@ -355,7 +264,6 @@ const App: React.FC = () => {
     playCatAnimation();
   };
 
-  // BUY ACCESSORY
   const buyAccessory = (accessory: typeof accessories[number]) => {
     if (ownedAccessories.includes(accessory.name)) {
       setSelectedAccessory(accessory.name);
@@ -374,36 +282,21 @@ const App: React.FC = () => {
     setGameMessage(`${accessory.name} unlocked!`);
   };
 
-  // MAIN EXCHANGE SCREEN
   const renderExchange = () => (
     <>
       <div className="px-4 mt-6 flex justify-between gap-2">
-        <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
-          <div className="dot"></div>
-          <img src={dailyReward} alt="Daily Reward" className="mx-auto w-12 h-12" />
-          <p className="text-[10px] text-center mt-1">Daily reward</p>
-          <p className="text-[10px] text-center text-gray-400 mt-2">
-            {dailyRewardTimeLeft}
-          </p>
-        </div>
-
-        <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
-          <div className="dot"></div>
-          <img src={dailyCipher} alt="Daily Cipher" className="mx-auto w-12 h-12" />
-          <p className="text-[10px] text-center mt-1">Daily cipher</p>
-          <p className="text-[10px] text-center text-gray-400 mt-2">
-            {dailyCipherTimeLeft}
-          </p>
-        </div>
-
-        <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
-          <div className="dot"></div>
-          <img src={dailyCombo} alt="Daily Combo" className="mx-auto w-12 h-12" />
-          <p className="text-[10px] text-center mt-1">Daily combo</p>
-          <p className="text-[10px] text-center text-gray-400 mt-2">
-            {dailyComboTimeLeft}
-          </p>
-        </div>
+        {[
+          { image: dailyReward, title: 'Daily reward', time: dailyRewardTimeLeft },
+          { image: dailyCipher, title: 'Daily cipher', time: dailyCipherTimeLeft },
+          { image: dailyCombo, title: 'Daily combo', time: dailyComboTimeLeft },
+        ].map(item => (
+          <div key={item.title} className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
+            <div className="dot" />
+            <img src={item.image} alt={item.title} className="mx-auto w-12 h-12" />
+            <p className="text-[10px] text-center mt-1">{item.title}</p>
+            <p className="text-[10px] text-center text-gray-400 mt-2">{item.time}</p>
+          </div>
+        ))}
       </div>
 
       <div className="px-4 mt-4 flex justify-center">
@@ -432,61 +325,55 @@ const App: React.FC = () => {
         </div>
       </div>
 
-      <audio
-        ref={audioRef}
-        src="/dance-music.mp3"
-        loop
-        preload="auto"
-        muted={isMuted}
-      />
+      {clicks.map(click => (
+        <div
+          key={click.id}
+          className="pointer-events-none fixed text-[#f3ba2f] text-2xl font-bold z-50 animate-bounce"
+          style={{ left: click.x, top: click.y }}
+          onAnimationEnd={() => handleAnimationEnd(click.id)}
+        >
+          +1
+        </div>
+      ))}
 
-      <p className="text-center text-xs text-gray-400 mt-4">
-        Tap your cat to collect coins!
-      </p>
+      <audio ref={audioRef} src="/dance-music.mp3" loop preload="auto" muted={isMuted} />
+
+      <div className="flex justify-center items-center gap-3 mt-4">
+        <p className="text-center text-xs text-gray-400">Tap your cat to collect coins!</p>
+        <button onClick={toggleMusic} className="bg-[#272a2f] rounded-full px-3 py-2 text-xs">
+          {isMuted ? 'Sound off' : 'Sound on'}
+        </button>
+      </div>
     </>
   );
 
-  // GAME HUB
+  const renderGameCharacter = () => (
+    <div className="w-40 h-40 mx-auto rounded-full border-4 border-[#f3ba2f] bg-[#272a2f] overflow-hidden flex items-center justify-center">
+      <video
+        src="/cat-dance.mp4"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        className="w-full h-full object-contain"
+      />
+    </div>
+  );
+
   const renderGameHub = () => {
-    const gameCards: {
-      name: GameName;
-      emoji: string;
-      description: string;
-      tag: string;
-    }[] = [
-      {
-        name: 'Coin Runner',
-        emoji: '🏃',
-        description: 'Run, jump and slide through the city.',
-        tag: 'KING CAT DASH',
-      },
-      {
-        name: 'Cat Empire Tycoon',
-        emoji: '🏙️',
-        description: 'Build your own cat business empire.',
-        tag: 'BUILD YOUR EMPIRE',
-      },
-      {
-        name: 'Rhythm Dance Battle',
-        emoji: '🎵',
-        description: 'Hit the beat and become a dance champion.',
-        tag: 'FEEL THE MUSIC',
-      },
-      {
-        name: 'Dress-Up & Style Shop',
-        emoji: '👑',
-        description: 'Unlock accessories for your cat.',
-        tag: 'CREATE YOUR STYLE',
-      },
+    const gameCards: { name: GameName; emoji: string; description: string; tag: string }[] = [
+      { name: 'Coin Runner', emoji: '🏃', description: 'Run, jump and slide through the city.', tag: 'KING CAT DASH' },
+      { name: 'Cat Empire Tycoon', emoji: '🏙️', description: 'Build your own cat business empire.', tag: 'BUILD YOUR EMPIRE' },
+      { name: 'Rhythm Dance Battle', emoji: '🎵', description: 'Hit the beat and become a dance champion.', tag: 'FEEL THE MUSIC' },
+      { name: 'Dress-Up & Style Shop', emoji: '👑', description: 'Unlock accessories for your cat.', tag: 'CREATE YOUR STYLE' },
     ];
 
     return (
       <div className="px-4 py-6">
         <div className="text-center mb-6">
           <p className="text-[#f3ba2f] text-2xl">MINI GAMES</p>
-          <p className="text-gray-400 text-xs mt-2">
-            Choose your next adventure!
-          </p>
+          <p className="text-gray-400 text-xs mt-2">Choose your next adventure!</p>
           <div className="flex justify-center items-center gap-2 mt-3">
             <img src={dollarCoin} alt="Coin" className="w-6 h-6" />
             <span className="text-white">{points.toLocaleString()} coins</span>
@@ -505,15 +392,11 @@ const App: React.FC = () => {
                 <div className="w-14 h-14 rounded-xl bg-[#3a3020] flex items-center justify-center text-3xl">
                   {game.emoji}
                 </div>
-
                 <div className="flex-1">
                   <p className="text-[#f3ba2f] text-xs">{game.tag}</p>
                   <p className="text-white text-base mt-1">{game.name}</p>
-                  <p className="text-gray-400 text-xs mt-1">
-                    {game.description}
-                  </p>
+                  <p className="text-gray-400 text-xs mt-1">{game.description}</p>
                 </div>
-
                 <span className="text-[#f3ba2f] text-xl">›</span>
               </div>
             </button>
@@ -523,40 +406,17 @@ const App: React.FC = () => {
     );
   };
 
-  // SHARED GAME CHARACTER
-  const renderGameCharacter = () => (
-    <div className="w-40 h-40 mx-auto rounded-full border-4 border-[#f3ba2f] bg-[#272a2f] overflow-hidden flex items-center justify-center">
-      <video
-        src="/cat-dance.mp4"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        className="w-full h-full object-contain"
-      />
-    </div>
-  );
-
-  // COIN RUNNER
   const renderRunner = () => (
     <div className="px-4 py-5 text-center">
       <p className="text-[#f3ba2f] text-2xl">COIN RUNNER</p>
       <p className="text-xs text-gray-400 mt-1">KING CAT DASH</p>
-
       <div className="bg-[#272a2f] rounded-2xl p-4 mt-5">
         {renderGameCharacter()}
-
         <div className="mt-4 bg-black rounded-xl p-4">
           <p className="text-[#f3ba2f] text-xl">CITY RUN</p>
-          <p className="text-sm text-gray-300 mt-2">
-            Distance: {runnerDistance} m
-          </p>
-          <p className="text-sm text-gray-300 mt-1">
-            Coins collected: {runnerCoins}
-          </p>
+          <p className="text-sm text-gray-300 mt-2">Distance: {runnerDistance} m</p>
+          <p className="text-sm text-gray-300 mt-1">Coins collected: {runnerCoins}</p>
         </div>
-
         <div className="grid grid-cols-3 gap-2 mt-4">
           {['Jump', 'Run', 'Slide'].map(action => (
             <button
@@ -571,7 +431,6 @@ const App: React.FC = () => {
           ))}
         </div>
       </div>
-
       <button
         type="button"
         onClick={() => {
@@ -586,23 +445,14 @@ const App: React.FC = () => {
     </div>
   );
 
-  // CAT EMPIRE TYCOON
   const renderTycoon = () => (
     <div className="px-4 py-5 text-center">
       <p className="text-[#f3ba2f] text-2xl">CAT EMPIRE TYCOON</p>
       <p className="text-xs text-gray-400 mt-1">BUILD YOUR BUSINESS EMPIRE</p>
-
       <div className="bg-[#272a2f] rounded-2xl p-4 mt-5">
         {renderGameCharacter()}
-
-        <p className="text-sm mt-4">
-          Businesses owned: {ownedBusinesses.length}
-        </p>
-
-        <p className="text-xs text-gray-400 mt-1">
-          Coins collected from businesses: {tycoonCoins}
-        </p>
-
+        <p className="text-sm mt-4">Businesses owned: {ownedBusinesses.length}</p>
+        <p className="text-xs text-gray-400 mt-1">Coins collected from businesses: {tycoonCoins}</p>
         <button
           type="button"
           onClick={collectTycoonCoins}
@@ -610,37 +460,22 @@ const App: React.FC = () => {
         >
           Collect business coins
         </button>
-
         <div className="mt-5 text-left">
           <p className="text-[#f3ba2f] mb-3">BUILD YOUR EMPIRE</p>
-
           {businesses.map(business => {
             const owned = ownedBusinesses.includes(business.name);
-
             return (
-              <div
-                key={business.name}
-                className="bg-black rounded-xl p-3 mb-2 flex items-center gap-2"
-              >
+              <div key={business.name} className="bg-black rounded-xl p-3 mb-2 flex items-center gap-2">
                 <div className="flex-1">
                   <p className="text-sm">{business.name}</p>
-                  <p className="text-xs text-gray-400 mt-1">
-                    Collection reward: {business.reward} coins
-                  </p>
-                  <p className="text-xs text-[#f3ba2f] mt-1">
-                    Price: {business.cost} coins
-                  </p>
+                  <p className="text-xs text-gray-400 mt-1">Collection reward: {business.reward} coins</p>
+                  <p className="text-xs text-[#f3ba2f] mt-1">Price: {business.cost} coins</p>
                 </div>
-
                 <button
                   type="button"
                   disabled={owned}
                   onClick={() => buyBusiness(business)}
-                  className={`rounded-lg px-3 py-2 text-xs ${
-                    owned
-                      ? 'bg-gray-600 text-white'
-                      : 'bg-[#f3ba2f] text-black'
-                  }`}
+                  className={`rounded-lg px-3 py-2 text-xs ${owned ? 'bg-gray-600 text-white' : 'bg-[#f3ba2f] text-black'}`}
                 >
                   {owned ? 'Owned' : 'Buy'}
                 </button>
@@ -652,24 +487,17 @@ const App: React.FC = () => {
     </div>
   );
 
-  // RHYTHM DANCE BATTLE
   const renderRhythm = () => (
     <div className="px-4 py-5 text-center">
       <p className="text-[#f3ba2f] text-2xl">RHYTHM DANCE BATTLE</p>
       <p className="text-xs text-gray-400 mt-1">FEEL THE MUSIC</p>
-
       <div className="bg-[#272a2f] rounded-2xl p-4 mt-5">
         {renderGameCharacter()}
-
         <div className="bg-black rounded-xl p-4 mt-4">
           <p className="text-gray-400 text-xs">YOUR RHYTHM SCORE</p>
           <p className="text-[#f3ba2f] text-4xl mt-2">{rhythmScore}</p>
         </div>
-
-        <p className="text-sm text-gray-300 mt-5">
-          Tap the button to hit the beat!
-        </p>
-
+        <p className="text-sm text-gray-300 mt-5">Tap the button to hit the beat!</p>
         <button
           type="button"
           onClick={hitBeat}
@@ -677,7 +505,6 @@ const App: React.FC = () => {
         >
           🎵 HIT THE BEAT 🎵
         </button>
-
         <div className="grid grid-cols-3 gap-2 mt-4 text-xs">
           <div className="bg-black rounded-lg p-3">🎤 Bulldog</div>
           <div className="bg-black rounded-lg p-3">🎧 Penguin</div>
@@ -687,14 +514,76 @@ const App: React.FC = () => {
     </div>
   );
 
-  // DRESS-UP SHOP
   const renderDressUp = () => (
     <div className="px-4 py-5 text-center">
-      <p className="text-[#f3ba2f] text-2xl">DRESS-UP & STYLE SHOP</p>
+      <p className="text-[#f3ba2f] text-2xl">DRESS-UP &amp; STYLE SHOP</p>
       <p className="text-xs text-gray-400 mt-1">CREATE YOUR CAT'S STYLE</p>
-
       <div className="bg-[#272a2f] rounded-2xl p-4 mt-5">
         {renderGameCharacter()}
-
         <p className="text-[#f3ba2f] mt-4">CURRENT STYLE</p>
-        <p className="text-sm mt-2">{s
+        <p className="text-sm mt-2">{selectedAccessory}</p>
+        <div className="mt-5 text-left">
+          {accessories.map(accessory => {
+            const owned = ownedAccessories.includes(accessory.name);
+            const selected = selectedAccessory === accessory.name;
+            return (
+              <div key={accessory.name} className="bg-black rounded-xl p-3 mb-2 flex items-center gap-2">
+                <div className="flex-1">
+                  <p className="text-sm">{accessory.name}</p>
+                  <p className="text-xs text-gray-400 mt-1">{accessory.cost} coins</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => buyAccessory(accessory)}
+                  className={`rounded-lg px-3 py-2 text-xs ${selected ? 'bg-gray-600 text-white' : 'bg-[#f3ba2f] text-black'}`}
+                >
+                  {selected ? 'Selected' : owned ? 'Wear' : 'Buy'}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderSelectedGame = () => {
+    if (!selectedGame) return renderGameHub();
+
+    let content: React.ReactNode;
+
+    switch (selectedGame) {
+      case 'Coin Runner':
+        content = renderRunner();
+        break;
+      case 'Cat Empire Tycoon':
+        content = renderTycoon();
+        break;
+      case 'Rhythm Dance Battle':
+        content = renderRhythm();
+        break;
+      case 'Dress-Up & Style Shop':
+        content = renderDressUp();
+        break;
+      default:
+        content = null;
+    }
+
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={backToGames}
+          className="mx-4 mt-4 bg-[#272a2f] text-[#f3ba2f] rounded-lg px-4 py-2 text-sm"
+        >
+          ← Back to Games
+        </button>
+        {content}
+        {gameMessage && (
+          <p className="mx-4 mb-5 p-3 rounded-lg bg-[#3a3020] text-[#f3ba2f] text-center text-sm">
+            {gameMessage}
+          </p>
+        )}
+      </div>
+    );
+  }
