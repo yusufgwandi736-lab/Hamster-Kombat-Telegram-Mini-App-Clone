@@ -25,11 +25,15 @@ type FloatingClick = {
 };
 
 const App: React.FC = () => {
+  // LOADING SCREEN STATES
   const [isAppLoading, setIsAppLoading] = useState(true);
-const [loadingProgress, setLoadingProgress] = useState(0);
-const [loadingStatus, setLoadingStatus] = useState('Preparing Coin Masters...');
-const [loadingError, setLoadingError] = useState(false);
-const [loadAttempt, setLoadAttempt] = useState(0);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [loadingStatus, setLoadingStatus] = useState(
+    'Preparing Coin Masters...'
+  );
+  const [loadingError, setLoadingError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+
   const levelNames = [
     'Bronze',
     'Silver',
@@ -65,7 +69,9 @@ const [loadAttempt, setLoadAttempt] = useState(0);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const stopDanceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stopDanceTimeout = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
 
   const pointsToAdd = 1;
   const profitPerHour = 0;
@@ -74,6 +80,7 @@ const [loadAttempt, setLoadAttempt] = useState(0);
   const [dailyCipherTimeLeft, setDailyCipherTimeLeft] = useState('');
   const [dailyComboTimeLeft, setDailyComboTimeLeft] = useState('');
 
+  // COUNTDOWN CALCULATION
   const calculateTimeLeft = (targetHour: number) => {
     const now = new Date();
     const target = new Date(now);
@@ -91,6 +98,7 @@ const [loadAttempt, setLoadAttempt] = useState(0);
     return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
   };
 
+  // DAILY COUNTDOWNS
   useEffect(() => {
     const updateCountdowns = () => {
       setDailyRewardTimeLeft(calculateTimeLeft(0));
@@ -99,11 +107,13 @@ const [loadAttempt, setLoadAttempt] = useState(0);
     };
 
     updateCountdowns();
+
     const interval = setInterval(updateCountdowns, 60000);
 
     return () => clearInterval(interval);
   }, []);
 
+  // GAME MEDIA CLEANUP
   useEffect(() => {
     return () => {
       if (stopDanceTimeout.current) {
@@ -119,76 +129,82 @@ const [loadAttempt, setLoadAttempt] = useState(0);
       }
     };
   }, []);
+
+  // LOADING SCREEN: LOAD REAL IMAGE ASSETS
   useEffect(() => {
-  let cancelled = false;
+    let cancelled = false;
 
-  const assets = [
-    dollarCoin,
-    hamsterCoin,
-    dailyCipher,
-    dailyCombo,
-    dailyReward,
-    '/coin-masters-cat.png',
-  ];
+    const assets = [
+      dollarCoin,
+      hamsterCoin,
+      dailyCipher,
+      dailyCombo,
+      dailyReward,
+      '/coin-masters-loading.gif',
+    ];
 
-  const loadImage = (src: string) =>
-    new Promise<void>((resolve, reject) => {
-      const img = new Image();
+    const loadImage = (src: string) =>
+      new Promise<void>((resolve, reject) => {
+        const img = new Image();
 
-      img.onload = () => resolve();
-      img.onerror = () => reject();
+        img.onload = () => resolve();
+        img.onerror = () => reject();
 
-      img.src = src;
+        img.src = src;
 
-      if (img.complete && img.naturalWidth > 0) {
-        resolve();
-      }
-    });
+        if (img.complete && img.naturalWidth > 0) {
+          resolve();
+        }
+      });
 
-  const startLoading = async () => {
-    setLoadingError(false);
-    setLoadingProgress(0);
+    const startLoading = async () => {
+      setLoadingError(false);
+      setLoadingProgress(0);
+      setLoadingStatus('Preparing Coin Masters...');
 
-    try {
-      for (let i = 0; i < assets.length; i++) {
-        await loadImage(assets[i]);
+      try {
+        for (let i = 0; i < assets.length; i++) {
+          await loadImage(assets[i]);
+
+          if (cancelled) return;
+
+          setLoadingProgress(
+            Math.round(((i + 1) / assets.length) * 100)
+          );
+
+          setLoadingStatus(
+            i === assets.length - 1
+              ? 'Almost ready...'
+              : 'Loading game assets...'
+          );
+        }
 
         if (cancelled) return;
 
-        setLoadingProgress(
-          Math.round(((i + 1) / assets.length) * 100)
-        );
+        setLoadingStatus('Welcome to Coin Masters!');
 
-        setLoadingStatus(
-          i === assets.length - 1
-            ? 'Almost ready...'
-            : 'Loading game assets...'
-        );
+        const telegram = (window as any).Telegram?.WebApp;
+
+        telegram?.expand?.();
+        telegram?.ready?.();
+
+        setIsAppLoading(false);
+      } catch {
+        if (!cancelled) {
+          setLoadingError(true);
+          setLoadingStatus('Unable to load game assets.');
+        }
       }
+    };
 
-      if (cancelled) return;
+    startLoading();
 
-      setLoadingStatus('Welcome to Coin Masters!');
+    return () => {
+      cancelled = true;
+    };
+  }, [loadAttempt]);
 
-      const telegram = (window as any).Telegram?.WebApp;
-      telegram?.expand?.();
-      telegram?.ready?.();
-
-      setIsAppLoading(false);
-    } catch {
-      if (!cancelled) {
-        setLoadingError(true);
-      }
-    }
-  };
-
-  startLoading();
-
-  return () => {
-    cancelled = true;
-  };
-}, [loadAttempt]);
-
+  // STOP GAMEPLAY DANCE
   const stopDance = () => {
     setIsDancing(false);
 
@@ -203,7 +219,10 @@ const [loadAttempt, setLoadAttempt] = useState(0);
     }
   };
 
-  const handleCardClick = (event: React.MouseEvent<HTMLDivElement>) => {
+  // HANDLE GAME TAPS
+  const handleCardClick = (
+    event: React.MouseEvent<HTMLDivElement>
+  ) => {
     const card = event.currentTarget;
     const rect = card.getBoundingClientRect();
 
@@ -233,8 +252,9 @@ const [loadAttempt, setLoadAttempt] = useState(0);
     if (videoRef.current) {
       if (videoRef.current.paused) {
         videoRef.current.currentTime = 0;
+
         videoRef.current.play().catch(() => {
-          // The browser may block playback until another user interaction.
+          // Browser playback restrictions.
         });
       }
     }
@@ -242,9 +262,8 @@ const [loadAttempt, setLoadAttempt] = useState(0);
     if (audioRef.current && !isMuted) {
       if (audioRef.current.paused) {
         audioRef.current.currentTime = 0;
-        audioRef.current.play().catch(() => {
-          // Playback can be blocked by browser audio settings.
-        });
+
+        audioRef.current.play().catch(() => {});
       }
     }
 
@@ -257,6 +276,7 @@ const [loadAttempt, setLoadAttempt] = useState(0);
     }, 1500);
   };
 
+  // MUSIC CONTROL
   const toggleMusic = () => {
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
@@ -272,10 +292,14 @@ const [loadAttempt, setLoadAttempt] = useState(0);
     }
   };
 
+  // REMOVE FLOATING TAP NUMBERS
   const handleAnimationEnd = (id: number) => {
-    setClicks(previous => previous.filter(click => click.id !== id));
+    setClicks(previous =>
+      previous.filter(click => click.id !== id)
+    );
   };
 
+  // LEVEL PROGRESS
   const calculateProgress = () => {
     if (levelIndex >= levelNames.length - 1) {
       return 100;
@@ -285,21 +309,27 @@ const [loadAttempt, setLoadAttempt] = useState(0);
     const nextMinimum = levelMinPoints[levelIndex + 1];
 
     const progress =
-      ((points - currentMinimum) / (nextMinimum - currentMinimum)) * 100;
+      ((points - currentMinimum) /
+        (nextMinimum - currentMinimum)) *
+      100;
 
     return Math.max(0, Math.min(progress, 100));
   };
 
+  // AUTOMATIC LEVEL UPDATE
   useEffect(() => {
     if (levelIndex < levelNames.length - 1) {
       const nextMinimum = levelMinPoints[levelIndex + 1];
 
       if (points >= nextMinimum) {
-        setLevelIndex(previous => Math.min(previous + 1, levelNames.length - 1));
+        setLevelIndex(previous =>
+          Math.min(previous + 1, levelNames.length - 1)
+        );
       }
     }
   }, [points, levelIndex]);
 
+  // PROFIT DISPLAY
   const formatProfitPerHour = (profit: number) => {
     if (profit >= 1000000000) {
       return `+${(profit / 1000000000).toFixed(2)}B`;
@@ -316,13 +346,20 @@ const [loadAttempt, setLoadAttempt] = useState(0);
     return `+${profit}`;
   };
 
+  // EXCHANGE TAB
   const renderExchange = () => (
     <>
       <div className="px-4 mt-6 flex justify-between gap-2">
         <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
           <div className="dot"></div>
-          <img src={dailyReward} alt="Daily Reward" className="mx-auto w-12 h-12" />
-          <p className="text-[10px] text-center mt-1">Daily reward</p>
+          <img
+            src={dailyReward}
+            alt="Daily Reward"
+            className="mx-auto w-12 h-12"
+          />
+          <p className="text-[10px] text-center mt-1">
+            Daily reward
+          </p>
           <p className="text-[10px] text-center text-gray-400 mt-2">
             {dailyRewardTimeLeft}
           </p>
@@ -330,8 +367,14 @@ const [loadAttempt, setLoadAttempt] = useState(0);
 
         <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
           <div className="dot"></div>
-          <img src={dailyCipher} alt="Daily Cipher" className="mx-auto w-12 h-12" />
-          <p className="text-[10px] text-center mt-1">Daily cipher</p>
+          <img
+            src={dailyCipher}
+            alt="Daily Cipher"
+            className="mx-auto w-12 h-12"
+          />
+          <p className="text-[10px] text-center mt-1">
+            Daily cipher
+          </p>
           <p className="text-[10px] text-center text-gray-400 mt-2">
             {dailyCipherTimeLeft}
           </p>
@@ -339,8 +382,14 @@ const [loadAttempt, setLoadAttempt] = useState(0);
 
         <div className="bg-[#272a2f] rounded-lg px-2 py-2 w-full relative">
           <div className="dot"></div>
-          <img src={dailyCombo} alt="Daily Combo" className="mx-auto w-12 h-12" />
-          <p className="text-[10px] text-center mt-1">Daily combo</p>
+          <img
+            src={dailyCombo}
+            alt="Daily Combo"
+            className="mx-auto w-12 h-12"
+          />
+          <p className="text-[10px] text-center mt-1">
+            Daily combo
+          </p>
           <p className="text-[10px] text-center text-gray-400 mt-2">
             {dailyComboTimeLeft}
           </p>
@@ -349,15 +398,23 @@ const [loadAttempt, setLoadAttempt] = useState(0);
 
       <div className="px-4 mt-4 flex justify-center">
         <div className="px-4 py-2 flex items-center space-x-2">
-          <img src={dollarCoin} alt="Coin" className="w-10 h-10" />
-          <p className="text-4xl text-white">{points.toLocaleString()}</p>
+          <img
+            src={dollarCoin}
+            alt="Coin"
+            className="w-10 h-10"
+          />
+          <p className="text-4xl text-white">
+            {points.toLocaleString()}
+          </p>
         </div>
       </div>
 
       <div className="px-4 mt-4 flex justify-center">
         <div
           className={`w-80 h-80 p-4 rounded-full circle-outer cursor-pointer select-none ${
-            isDancing ? 'shadow-[0_0_40px_rgba(243,186,47,0.85)]' : ''
+            isDancing
+              ? 'shadow-[0_0_40px_rgba(243,186,47,0.85)]'
+              : ''
           }`}
           onClick={handleCardClick}
         >
@@ -385,8 +442,12 @@ const [loadAttempt, setLoadAttempt] = useState(0);
     </>
   );
 
+  // OTHER TABS
   const renderOtherTab = () => {
-    const descriptions: Record<Exclude<TabName, 'Exchange'>, string> = {
+    const descriptions: Record<
+      Exclude<TabName, 'Exchange'>,
+      string
+    > = {
       Mine: 'Explore upgrades and improve your Coin Masters game.',
       Friends: 'Your friends and referral features will appear here.',
       Earn: 'Complete available activities to earn game coins.',
@@ -400,16 +461,35 @@ const [loadAttempt, setLoadAttempt] = useState(0);
     return (
       <div className="px-6 py-12 text-center">
         <div className="mx-auto mb-5 w-20 h-20 rounded-full bg-[#272a2f] flex items-center justify-center">
-          {activeTab === 'Mine' && <Mine className="w-12 h-12 text-[#f3ba2f]" />}
-          {activeTab === 'Friends' && <Friends className="w-12 h-12 text-[#f3ba2f]" />}
-          {activeTab === 'Earn' && <Coins className="w-12 h-12 text-[#f3ba2f]" />}
+          {activeTab === 'Mine' && (
+            <Mine className="w-12 h-12 text-[#f3ba2f]" />
+          )}
+
+          {activeTab === 'Friends' && (
+            <Friends className="w-12 h-12 text-[#f3ba2f]" />
+          )}
+
+          {activeTab === 'Earn' && (
+            <Coins className="w-12 h-12 text-[#f3ba2f]" />
+          )}
+
           {activeTab === 'Rewards' && (
-            <img src={hamsterCoin} alt="Rewards" className="w-12 h-12" />
+            <img
+              src={hamsterCoin}
+              alt="Rewards"
+              className="w-12 h-12"
+            />
           )}
         </div>
 
-        <h2 className="text-2xl text-[#f3ba2f]">{activeTab}</h2>
-        <p className="text-sm text-gray-400 mt-3">{descriptions[activeTab]}</p>
+        <h2 className="text-2xl text-[#f3ba2f]">
+          {activeTab}
+        </h2>
+
+        <p className="text-sm text-gray-400 mt-3">
+          {descriptions[activeTab]}
+        </p>
+
         <p className="text-sm mt-6">
           Your balance: {points.toLocaleString()} coins
         </p>
@@ -417,21 +497,35 @@ const [loadAttempt, setLoadAttempt] = useState(0);
     );
   };
 
-  const tabs: TabName[] = ['Exchange', 'Mine', 'Friends', 'Earn', 'Rewards'];
+  const tabs: TabName[] = [
+    'Exchange',
+    'Mine',
+    'Friends',
+    'Earn',
+    'Rewards',
+  ];
 
+  // MAIN APP
   return (
     <div className="min-h-screen bg-black flex justify-center text-white">
+
       <div className="w-full max-w-xl bg-black min-h-screen font-bold flex flex-col pb-24">
 
         <div className="px-4 z-10">
           <div className="flex items-center space-x-2 pt-4">
+
             <div className="p-1 rounded-lg bg-[#1d2025]">
-              <Coins size={24} className="text-[#f3ba2f]" />
+              <Coins
+                size={24}
+                className="text-[#f3ba2f]"
+              />
             </div>
 
             <div>
               <p className="text-sm">YUSUF MUVI (CEO)</p>
-              <p className="text-xs text-[#f3ba2f]">COIN MASTERS</p>
+              <p className="text-xs text-[#f3ba2f]">
+                COIN MASTERS
+              </p>
             </div>
 
             <button
@@ -445,11 +539,17 @@ const [loadAttempt, setLoadAttempt] = useState(0);
 
           <div className="flex items-center justify-between gap-3 mt-3">
             <div className="flex-1">
+
               <div className="flex justify-between">
-                <p className="text-sm">{levelNames[levelIndex]}</p>
+                <p className="text-sm">
+                  {levelNames[levelIndex]}
+                </p>
+
                 <p className="text-sm">
                   {levelIndex + 1}
-                  <span className="text-[#95908a]"> / {levelNames.length}</span>
+                  <span className="text-[#95908a]">
+                    {' '}/ {levelNames.length}
+                  </span>
                 </p>
               </div>
 
@@ -457,21 +557,39 @@ const [loadAttempt, setLoadAttempt] = useState(0);
                 <div className="w-full h-2 bg-[#43433b]/[0.6] rounded-full">
                   <div
                     className="progress-gradient h-2 rounded-full"
-                    style={{ width: `${calculateProgress()}%` }}
+                    style={{
+                      width: `${calculateProgress()}%`,
+                    }}
                   />
                 </div>
               </div>
             </div>
 
             <div className="flex items-center border-2 border-[#43433b] rounded-full px-3 py-2 bg-[#43433b]/[0.6]">
-              <img src={dollarCoin} alt="Coin" className="w-7 h-7" />
+
+              <img
+                src={dollarCoin}
+                alt="Coin"
+                className="w-7 h-7"
+              />
+
               <div className="ml-2">
-                <p className="text-[10px] text-[#85827d]">Profit per hour</p>
-                <p className="text-sm">{formatProfitPerHour(profitPerHour)}</p>
+                <p className="text-[10px] text-[#85827d]">
+                  Profit per hour
+                </p>
+
+                <p className="text-sm">
+                  {formatProfitPerHour(profitPerHour)}
+                </p>
               </div>
+
               <div className="ml-2">
-                <Info size={18} className="text-[#85827d]" />
+                <Info
+                  size={18}
+                  className="text-[#85827d]"
+                />
               </div>
+
               <div className="ml-2">
                 <Settings className="w-5 h-5 text-white" />
               </div>
@@ -480,13 +598,17 @@ const [loadAttempt, setLoadAttempt] = useState(0);
         </div>
 
         <div className="flex-grow mt-4 bg-[#f3ba2f] rounded-t-[48px] relative top-glow">
+
           <div className="absolute inset-[2px_0_0] bg-[#1d2025] rounded-t-[46px] overflow-y-auto">
             {renderOtherTab()}
           </div>
+
         </div>
       </div>
 
+      {/* BOTTOM NAVIGATION */}
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl bg-[#272a2f] flex justify-around items-center z-50 rounded-3xl text-xs">
+
         {tabs.map(tab => (
           <button
             key={tab}
@@ -498,20 +620,42 @@ const [loadAttempt, setLoadAttempt] = useState(0);
                 : 'text-[#85827d]'
             }`}
           >
+
             {tab === 'Exchange' && (
-              <img src={dollarCoin} alt="" className="w-8 h-8 mx-auto" />
+              <img
+                src={dollarCoin}
+                alt=""
+                className="w-8 h-8 mx-auto"
+              />
             )}
-            {tab === 'Mine' && <Mine className="w-8 h-8 mx-auto" />}
-            {tab === 'Friends' && <Friends className="w-8 h-8 mx-auto" />}
-            {tab === 'Earn' && <Coins className="w-8 h-8 mx-auto" />}
+
+            {tab === 'Mine' && (
+              <Mine className="w-8 h-8 mx-auto" />
+            )}
+
+            {tab === 'Friends' && (
+              <Friends className="w-8 h-8 mx-auto" />
+            )}
+
+            {tab === 'Earn' && (
+              <Coins className="w-8 h-8 mx-auto" />
+            )}
+
             {tab === 'Rewards' && (
-              <img src={hamsterCoin} alt="" className="w-8 h-8 mx-auto" />
+              <img
+                src={hamsterCoin}
+                alt=""
+                className="w-8 h-8 mx-auto"
+              />
             )}
+
             <p className="mt-1">{tab}</p>
           </button>
         ))}
+
       </div>
 
+      {/* FLOATING TAP NUMBERS */}
       {activeTab === 'Exchange' &&
         clicks.map(click => (
           <div
@@ -522,55 +666,79 @@ const [loadAttempt, setLoadAttempt] = useState(0);
               left: `${click.x - 28}px`,
               animation: 'float 1s ease-out',
             }}
-            onAnimationEnd={() => handleAnimationEnd(click.id)}
+            onAnimationEnd={() =>
+              handleAnimationEnd(click.id)
+            }
           >
             +{pointsToAdd}
           </div>
         ))}
-    </div>
-    {isAppLoading && (
-  <div className="game-loader">
-    <div className="loader-content">
-      <div className="loader-crown">♛</div>
 
-      <h1>COIN MASTERS</h1>
-      <p className="loader-subtitle">YUSUF MUVI (CEO)</p>
+      {/* COIN MASTERS ANIMATED LOADING SCREEN */}
+      {isAppLoading && (
+        <div className="game-loader">
 
-      <div className="loader-mascot-stage">
-        <div className="loader-ring loader-ring-one"></div>
-        <div className="loader-ring loader-ring-two"></div>
+          <div className="loader-content">
 
-        <img
-          src="/coin-masters-cat.png"
-          alt="Coin Masters Cat"
-          className="loader-mascot"
-        />
-      </div>
+            <div className="loader-crown">♛</div>
 
-      <div className="loader-progress-track">
-        <div
-          className="loader-progress-fill"
-          style={{ width: `${loadingProgress}%` }}
-        ></div>
-      </div>
+            <h1>COIN MASTERS</h1>
 
-      <p className="loader-status">
-        {loadingError ? 'Loading failed. Please retry.' : loadingStatus}
-      </p>
+            <p className="loader-subtitle">
+              YUSUF MUVI (CEO)
+            </p>
 
-      <p className="loader-percentage">{loadingProgress}%</p>
+            <div className="loader-mascot-stage">
 
-      {loadingError && (
-        <button
-          className="loader-retry"
-          onClick={() => setLoadAttempt(value => value + 1)}
-        >
-          RETRY
-        </button>
+              <div className="loader-ring loader-ring-one"></div>
+
+              <div className="loader-ring loader-ring-two"></div>
+
+              <img
+                src="/coin-masters-loading.gif"
+                alt="Coin Masters animated loading screen"
+                className="loader-mascot"
+              />
+
+            </div>
+
+            <div className="loader-progress-track">
+
+              <div
+                className="loader-progress-fill"
+                style={{
+                  width: `${loadingProgress}%`,
+                }}
+              />
+
+            </div>
+
+            <p className="loader-status">
+              {loadingError
+                ? 'Loading failed. Please retry.'
+                : loadingStatus}
+            </p>
+
+            <p className="loader-percentage">
+              {loadingProgress}%
+            </p>
+
+            {loadingError && (
+              <button
+                className="loader-retry"
+                onClick={() =>
+                  setLoadAttempt(value => value + 1)
+                }
+              >
+                RETRY
+              </button>
+            )}
+
+          </div>
+        </div>
       )}
+
     </div>
-  </div>
-)}
   );
 };
 
