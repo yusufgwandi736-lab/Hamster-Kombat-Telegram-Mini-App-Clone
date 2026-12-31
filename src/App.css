@@ -83,3 +83,145 @@
     transform: rotate(-10deg) translateY(0) scale(1);
   }
 }
+/* COIN MASTERS 3D LOADING SCREEN */
+
+.game-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, #30220b, #090909 75%);
+  color: #ffd45c;
+  overflow: hidden;
+}
+
+.loader-content {
+  width: 90%;
+  max-width: 380px;
+  text-align: center;
+}
+
+.loader-crown {
+  font-size: 45px;
+  animation: crownGlow 2s infinite alternate;
+}
+
+.loader-content h1 {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-shadow: 0 0 18px #e9a900;
+}
+
+.loader-subtitle {
+  color: #d6b76b;
+  letter-spacing: 4px;
+  font-size: 11px;
+}
+
+.loader-mascot-stage {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  margin: 30px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 900px;
+}
+
+.loader-mascot {
+  position: relative;
+  z-index: 2;
+  width: 190px;
+  height: 190px;
+  object-fit: contain;
+  animation: mascot3D 2.5s ease-in-out infinite;
+  filter: drop-shadow(0 12px 20px #d99b20);
+}
+
+.loader-ring {
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border: 4px solid transparent;
+  border-top-color: #ffd45c;
+  border-bottom-color: #b87912;
+  border-radius: 50%;
+}
+
+.loader-ring-one {
+  animation: ringSpin 3s linear infinite;
+}
+
+.loader-ring-two {
+  width: 200px;
+  height: 200px;
+  border-top-color: #fff0a0;
+  border-bottom-color: #e9a900;
+  animation: ringSpinReverse 2s linear infinite;
+}
+
+.loader-progress-track {
+  height: 12px;
+  width: 100%;
+  background: #302713;
+  border: 1px solid #b98a28;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.loader-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #a96b00, #ffe58a, #d99b20);
+  border-radius: 20px;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 15px #ffca3a;
+}
+
+.loader-status {
+  margin-top: 15px;
+  color: #f5d88a;
+  font-size: 13px;
+}
+
+.loader-percentage {
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.loader-retry {
+  margin-top: 15px;
+  padding: 12px 30px;
+  border-radius: 25px;
+  background: #e5aa27;
+  color: #17100a;
+  font-weight: bold;
+}
+
+@keyframes mascot3D {
+  0%, 100% {
+    transform: translateY(0) rotateY(-12deg) rotateZ(-3deg);
+  }
+  50% {
+    transform: translateY(-18px) rotateY(12deg) rotateZ(3deg);
+  }
+}
+
+@keyframes ringSpin {
+  from { transform: rotate(0deg) rotateX(65deg); }
+  to { transform: rotate(360deg) rotateX(65deg); }
+}
+
+@keyframes ringSpinReverse {
+  from { transform: rotate(360deg) rotateY(65deg); }
+  to { transform: rotate(0deg) rotateY(65deg); }
+}
+
+@keyframes crownGlow {
+  from { text-shadow: 0 0 5px #d99b20; }
+  to { text-shadow: 0 0 25px #ffe58a; }
+}
