@@ -141,23 +141,10 @@ const App: React.FC = () => {
     }
   };
 
-  // HANDLE GAME TAPS
+  // HANDLE GAME TAPS - NO SHAKING
   const handleCardClick = (
     event: React.MouseEvent<HTMLDivElement>
   ) => {
-    const card = event.currentTarget;
-    const rect = card.getBoundingClientRect();
-
-    const x = event.clientX - rect.left - rect.width / 2;
-    const y = event.clientY - rect.top - rect.height / 2;
-
-    card.style.transform =
-      `perspective(1000px) rotateX(${-y / 10}deg) rotateY(${x / 10}deg)`;
-
-    setTimeout(() => {
-      card.style.transform = '';
-    }, 100);
-
     setPoints(previous => previous + pointsToAdd);
 
     setClicks(previous => [
@@ -300,9 +287,7 @@ const App: React.FC = () => {
 
       <div className="px-4 mt-4 flex justify-center">
         <div
-          className={`w-80 h-80 p-4 rounded-full circle-outer cursor-pointer select-none ${
-            isDancing ? 'shadow-[0_0_40px_rgba(243,186,47,0.85)]' : ''
-          }`}
+          className="w-80 h-80 p-4 rounded-full circle-outer cursor-pointer select-none"
           onClick={handleCardClick}
         >
           <div className="w-full h-full rounded-full circle-inner flex items-center justify-center overflow-hidden">
